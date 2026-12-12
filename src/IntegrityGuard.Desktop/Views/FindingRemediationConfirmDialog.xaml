@@ -1,0 +1,203 @@
+<Window x:Class="IntegrityGuard.Desktop.Views.FindingRemediationConfirmDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+        Title="Ready to apply"
+        Width="560"
+        MinWidth="480"
+        SizeToContent="Height"
+        MaxHeight="640"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Background="White">
+    <Grid Margin="24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,16">
+            <Border Width="32"
+                    Height="32"
+                    CornerRadius="16"
+                    Background="#EFF6FF"
+                    VerticalAlignment="Top"
+                    Margin="0,0,12,0">
+                <TextBlock Text="&#xE73E;"
+                           FontFamily="Segoe MDL2 Assets"
+                           FontSize="14"
+                           Foreground="#2563EB"
+                           HorizontalAlignment="Center"
+                           VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Ready to apply"
+                           FontSize="18"
+                           FontWeight="SemiBold"
+                           Foreground="#0F172A"/>
+                <TextBlock Text="Review the proposed change before modifying the file."
+                           FontSize="12"
+                           Foreground="#64748B"
+                           Margin="0,4,0,0"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </StackPanel>
+
+        <Border x:Name="DependencyDetailPanel"
+                Grid.Row="1"
+                Padding="16,14"
+                Background="#F8FAFC"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1"
+                CornerRadius="10">
+            <StackPanel>
+                <TextBlock Text="Target file"
+                           FontSize="11"
+                           Foreground="#64748B"/>
+                <TextBlock x:Name="TargetFileText"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="#0F172A"
+                           Margin="0,2,0,0"/>
+
+                <Border Height="1" Background="#E2E8F0" Margin="0,12"/>
+
+                <TextBlock Text="Dependency"
+                           FontSize="11"
+                           Foreground="#64748B"/>
+                <TextBlock x:Name="DependencyNameText"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="#0F172A"
+                           Margin="0,2,0,0"/>
+
+                <Grid Margin="0,14,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Recorded version"
+                                   FontSize="11"
+                                   Foreground="#64748B"/>
+                        <TextBlock x:Name="CurrentVersionText"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#DC2626"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+                    <TextBlock Grid.Column="1"
+                               Text="&#xE72A;"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="16"
+                               Foreground="#94A3B8"
+                               VerticalAlignment="Center"
+                               Margin="12,12,12,0"/>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Proposed version"
+                                   FontSize="11"
+                                   Foreground="#64748B"/>
+                        <TextBlock x:Name="ProposedVersionText"
+                                   FontSize="15"
+                                   FontWeight="SemiBold"
+                                   Foreground="#059669"
+                                   Margin="0,4,0,0"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <Border x:Name="SemgrepDetailPanel"
+                Grid.Row="1"
+                Padding="16,14"
+                Background="#F8FAFC"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1"
+                CornerRadius="10"
+                Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock Text="Target file"
+                           FontSize="11"
+                           Foreground="#64748B"/>
+                <TextBlock x:Name="SemgrepTargetFileText"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="#0F172A"
+                           Margin="0,2,0,0"
+                           TextWrapping="Wrap"/>
+
+                <Border Height="1" Background="#E2E8F0" Margin="0,12"/>
+
+                <TextBlock Text="Action"
+                           FontSize="11"
+                           Foreground="#64748B"/>
+                <TextBlock Text="Semgrep autofix"
+                           FontSize="14"
+                           FontWeight="SemiBold"
+                           Foreground="#0F172A"
+                           Margin="0,2,0,0"/>
+                <TextBlock x:Name="SemgrepSummaryText"
+                           FontSize="12"
+                           Foreground="#475569"
+                           Margin="0,8,0,0"
+                           TextWrapping="Wrap"/>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="2"
+                Margin="0,16,0,0"
+                Padding="0,0,0,0">
+            <StackPanel Orientation="Horizontal">
+                <Border Width="28"
+                        Height="28"
+                        CornerRadius="14"
+                        Background="#EFF6FF"
+                        VerticalAlignment="Top"
+                        Margin="0,0,10,0">
+                    <TextBlock Text="&#xE72E;"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="13"
+                               Foreground="#2563EB"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel>
+                    <TextBlock Text="Backup before modification"
+                               FontSize="13"
+                               FontWeight="SemiBold"
+                               Foreground="#0F172A"/>
+                    <TextBlock TextWrapping="Wrap"
+                               FontSize="12"
+                               Foreground="#64748B"
+                               Margin="0,4,0,0"
+                               MaxWidth="460">
+                        <Run Text="IntegrityGuard will save a backup before applying the change. Review and rescan the modified files afterward."/>
+                        <LineBreak/>
+                        <Run Text="Backups: %ProgramData%\IntegrityGuard\RemediationBackups" FontSize="11" Foreground="#94A3B8"/>
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="3"
+                BorderBrush="#E2E8F0"
+                BorderThickness="0,1,0,0"
+                Padding="0,16,0,0"
+                Margin="0,16,0,0">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <controls:IconTextButton Label="Cancel"
+                                         IsSecondary="True"
+                                         IsCancel="True"/>
+                <controls:IconTextButton Label="Apply Fix"
+                                         IconSvgSource="pack://application:,,,/Assets/apply_fix.svg"
+                                         Margin="8,0,0,0"
+                                         IsDefault="True"
+                                         Click="Apply_Click"/>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

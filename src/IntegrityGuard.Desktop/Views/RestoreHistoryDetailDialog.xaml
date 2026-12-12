@@ -1,0 +1,47 @@
+<Window x:Class="IntegrityGuard.Desktop.Views.RestoreHistoryDetailDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+        Title="Restore details"
+        Height="520"
+        Width="560"
+        MinHeight="360"
+        MinWidth="440"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="Restore details"
+                   FontSize="18"
+                   FontWeight="SemiBold"
+                   Foreground="#0F172A"
+                   Margin="0,0,0,12"/>
+        <Border Grid.Row="1"
+                Background="#F8FAFC"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="14,12">
+            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <TextBlock x:Name="DetailText"
+                           TextWrapping="Wrap"
+                           FontFamily="Consolas"
+                           FontSize="12"
+                           LineHeight="18"
+                           Foreground="#334155"/>
+            </ScrollViewer>
+        </Border>
+        <controls:IconTextButton Grid.Row="2"
+                                 Label="Close"
+                                 IsDefault="True"
+                                 IsCancel="True"
+                                 HorizontalAlignment="Right"
+                                 Margin="0,16,0,0"
+                                 Click="Close_Click"/>
+    </Grid>
+</Window>

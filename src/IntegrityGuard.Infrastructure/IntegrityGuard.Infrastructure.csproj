@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\IntegrityGuard.Application\IntegrityGuard.Application.csproj" />
+    <ProjectReference Include="..\IntegrityGuard.Domain\IntegrityGuard.Domain.csproj" />
+    <ProjectReference Include="..\IntegrityGuard.Reporting\IntegrityGuard.Reporting.csproj" />
+    <ProjectReference Include="..\IntegrityGuard.Scanner\IntegrityGuard.Scanner.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\docs\ASK_AI_FOLLOW_UP_HELP.json" LogicalName="IntegrityGuard.Knowledge.ASK_AI_FOLLOW_UP_HELP.json" />
+    <EmbeddedResource Include="..\..\docs\APPLICATION_UI_REFERENCE.md" LogicalName="IntegrityGuard.Knowledge.APPLICATION_UI_REFERENCE.md" />
+    <EmbeddedResource Include="..\IntegrityGuard.Desktop\Help\field-help-topics.json" LogicalName="IntegrityGuard.Knowledge.field-help-topics.json" />
+    <EmbeddedResource Include="..\..\docs\USER_GUIDE.md" LogicalName="IntegrityGuard.Knowledge.USER_GUIDE.md" />
+    <EmbeddedResource Include="..\..\docs\ASK_AI_PRODUCT_HELP.md" LogicalName="IntegrityGuard.Knowledge.ASK_AI_PRODUCT_HELP.md" />
+    <EmbeddedResource Include="..\..\docs\ASK_AI_QUESTION_BANK.json" LogicalName="IntegrityGuard.Knowledge.ASK_AI_QUESTION_BANK.json" />
+    <EmbeddedResource Include="..\IntegrityGuard.Desktop\Licensing\license-public.pem" LogicalName="IntegrityGuard.Licensing.license-public.pem" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.12" />
+    <PackageReference Include="Acornima" Version="1.8.0" />
+    <PackageReference Include="Devsense.Php.Parser" Version="8.6.19430" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.0.0" />
+    <PackageReference Include="DiffPlex" Version="1.7.2" />
+    <PackageReference Include="FluentFTP" Version="52.1.0" />
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.13" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+    <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.0" />
+  </ItemGroup>
+
+
+  <ItemGroup>
+    <None Include="..\..\docs\third-party\yai-parsers\*" Link="licenses\yai-parsers\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

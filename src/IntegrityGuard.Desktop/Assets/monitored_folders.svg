@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="folderBackGrad" x1="12" y1="14" x2="40" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A77F4"/>
+      <stop offset="0.55" stop-color="#239EEB"/>
+      <stop offset="1" stop-color="#72F0F0"/>
+    </linearGradient>
+    <linearGradient id="folderFrontGrad" x1="16" y1="24" x2="46" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.45" stop-color="#DCEBFA"/>
+      <stop offset="1" stop-color="#8CC6FF"/>
+    </linearGradient>
+    <linearGradient id="folderGlowGrad" x1="18" y1="24" x2="47" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F5FCFF" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#A8EEFF" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="shieldOuterGrad" x1="38" y1="33" x2="58" y2="57" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#DDFBFF"/>
+      <stop offset="0.55" stop-color="#8ED9FF"/>
+      <stop offset="1" stop-color="#B7CBFF"/>
+    </linearGradient>
+    <linearGradient id="shieldInnerGrad" x1="41" y1="36" x2="54" y2="53" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DCE9F8"/>
+    </linearGradient>
+    <linearGradient id="checkGrad" x1="43" y1="43" x2="53" y2="53" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#12BFFF"/>
+      <stop offset="1" stop-color="#0A53E8"/>
+    </linearGradient>
+    <filter id="shadow" x="0" y="0" width="64" height="64" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#031438" flood-opacity="0.32"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <!-- Folder back tab -->
+    <path d="M14 18C14 15.7909 15.7909 14 18 14H29.8C31.4 14 32.4 14.55 33.55 15.75L36.35 18.7C37.2 19.55 37.8 20 39.2 20H46C48.2091 20 50 21.7909 50 24V26H14V18Z"
+          fill="url(#folderBackGrad)" stroke="#0C2A71" stroke-width="1.6" stroke-linejoin="round"/>
+
+    <!-- Folder front -->
+    <path d="M14 24H46C48.7614 24 51 26.2386 51 29V46C51 48.7614 48.7614 51 46 51H18C15.7909 51 14 49.2091 14 47V24Z"
+          fill="url(#folderFrontGrad)" stroke="#0C2A71" stroke-width="1.8" stroke-linejoin="round"/>
+
+    <!-- Gloss highlight -->
+    <path d="M17 26H47C47.9 26 48.66 26.62 48.85 27.5C49.28 29.49 49.5 31.56 49.5 33.68C49.5 41.06 46.81 47.88 42.32 53H18.7C17.21 53 16 51.79 16 50.3V28.7C16 27.21 17.21 26 18.7 26H17Z"
+          fill="url(#folderGlowGrad)" opacity="0.55"/>
+
+    <!-- Shield badge -->
+    <path d="M48 32L58 35.5V41.2C58 48.2 53.25 53.2 48 55.2C42.75 53.2 38 48.2 38 41.2V35.5L48 32Z"
+          fill="url(#shieldOuterGrad)" stroke="#08296D" stroke-width="1.6"/>
+    <path d="M48 35.2L55.1 37.6V41.2C55.1 46.12 51.8 49.76 48 51.42C44.2 49.76 40.9 46.12 40.9 41.2V37.6L48 35.2Z"
+          fill="url(#shieldInnerGrad)"/>
+
+    <!-- Check mark -->
+    <path d="M44.4 43.2L47.35 46.1L52.25 40.65" stroke="url(#checkGrad)" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

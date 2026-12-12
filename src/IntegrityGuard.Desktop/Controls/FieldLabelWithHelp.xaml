@@ -1,0 +1,12 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Controls.FieldLabelWithHelp"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls">
+    <StackPanel Orientation="Horizontal" Margin="{Binding LabelMargin, RelativeSource={RelativeSource AncestorType=UserControl}}">
+        <TextBlock Text="{Binding Label, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                   Foreground="#64748B"
+                   VerticalAlignment="Center"/>
+        <controls:HelpHintButton HelpTopicKey="{Binding HelpTopicKey, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                 Margin="6,0,0,0"/>
+    </StackPanel>
+</UserControl>

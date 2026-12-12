@@ -1,0 +1,254 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Views.ScansView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:pages="clr-namespace:IntegrityGuard.Desktop.ViewModels.Pages"
+             xmlns:conv="clr-namespace:IntegrityGuard.Desktop.Converters"
+             xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+             xmlns:helpers="clr-namespace:IntegrityGuard.Desktop.Helpers"
+             xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
+             VerticalAlignment="Stretch"
+             HorizontalAlignment="Stretch"
+             ClipToBounds="True">
+    <UserControl.Resources>
+        <Style x:Key="ReviewIconButton" TargetType="Button">
+            <Setter Property="Width" Value="28"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template"><Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Chrome" Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Chrome" Property="Background" Value="#EFF6FF"/><Setter TargetName="Chrome" Property="BorderBrush" Value="#2563EB"/></Trigger>
+                        <Trigger Property="IsPressed" Value="True"><Setter TargetName="Chrome" Property="Background" Value="#DBEAFE"/></Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Chrome" Property="BorderBrush" Value="#2563EB"/></Trigger>
+                        <Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value="0.45"/></Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value></Setter>
+        </Style>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <ObjectDataProvider x:Key="ScanFilters"
+                            MethodName="GetValues"
+                            ObjectType="{x:Type pages:ScanResultsFilter}">
+            <ObjectDataProvider.MethodParameters>
+                <x:Type TypeName="pages:ScanResultsFilter"/>
+            </ObjectDataProvider.MethodParameters>
+        </ObjectDataProvider>
+    </UserControl.Resources>
+    <Grid Margin="0,0,16,16" VerticalAlignment="Stretch">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="0"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="0,0,0,12">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Left">
+                <TextBlock Text="Scan results" FontSize="24" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center"/>
+                <Button Style="{StaticResource InformationIconButton}" Width="24" Height="24" Margin="8,0,0,0"
+                        VerticalAlignment="Center" Click="ScanResultsInfo_Click"
+                        ToolTip="About scan results" AutomationProperties.Name="About scan results">
+                    <svgc:SvgViewbox Source="pack://application:,,,/Assets/information.svg" Width="16" Height="16"/>
+                </Button>
+            </StackPanel>
+            <controls:IconTextButton IconSvgSource="pack://application:,,,/Assets/refresh.svg"
+                                         Label="Refresh"
+                                         HorizontalAlignment="Right"
+                                         IsSecondary="True"
+                                         Command="{Binding RefreshCommand}"
+                                         ToolTip="Reload scan history and file changes for the selected target filter."/>
+        </Grid>
+
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+            <TextBlock Text="Target:" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,8,0"/>
+            <ComboBox Width="280"
+                      ItemsSource="{Binding TargetFilters}"
+                      DisplayMemberPath="Display"
+                      SelectedItem="{Binding SelectedTargetFilter}"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="2"
+                   Text="Integrity scan history"
+                   FontSize="14"
+                   FontWeight="SemiBold"
+                   Foreground="#0F172A"
+                   Margin="0,0,0,8"/>
+
+        <DataGrid x:Name="ScansGrid"
+                  IsEnabled="{Binding CanChangeSelection}"
+                  Grid.Row="3"
+                  Style="{StaticResource ScanChangeSummaryDataGrid}"
+                  ItemsSource="{Binding Scans}"
+                  SelectionMode="Extended"
+                  SelectionChanged="ScansGrid_SelectionChanged"
+                  MinHeight="80"
+                  helpers:NavigationViewportLayout.SplitPaneCap="True"
+                  VerticalScrollBarVisibility="Auto"
+                  VerticalAlignment="Stretch">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Started" Binding="{Binding StartedDisplay}" Width="160">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                            <Setter Property="ToolTip" Value="{Binding StartedDisplay}"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTextColumn Header="Target" Binding="{Binding TargetName}" Width="*"/>
+                <DataGridTextColumn Header="Trigger" Binding="{Binding TriggerDisplay}" Width="72"/>
+                <DataGridTextColumn Header="Status" Binding="{Binding StatusDisplay}" Width="100"/>
+                <DataGridTextColumn Header="Security coverage" Binding="{Binding CoverageDisplay}" Width="170">
+                    <DataGridTextColumn.ElementStyle>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="TextWrapping" Value="Wrap"/>
+                            <Setter Property="ToolTip" Value="{Binding CoverageDetails}"/>
+                        </Style>
+                    </DataGridTextColumn.ElementStyle>
+                </DataGridTextColumn>
+                <DataGridTemplateColumn Header="Changes" Width="2*" MinWidth="220" CanUserSort="False">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <controls:ScanChangeSummaryBadges IncludeUnchangedWithChanges="True"/>
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <controls:GridPager Grid.Row="4"
+                            DataContext="{Binding ScansPager}"
+                            Margin="0,6,0,0"/>
+
+        <StackPanel Grid.Row="5">
+            <TextBlock Text="{Binding SummaryLine}" TextWrapping="Wrap" Foreground="#475569" Margin="0,8,0,0"
+                       Visibility="{Binding ShowTargetColumn, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            <TextBlock TextWrapping="Wrap" Foreground="#334155" Margin="0,8,0,4">
+                <Run Text="{Binding SelectedScanCoverageLabel, Mode=OneWay}" FontWeight="Bold"/><Run Text="{Binding SelectedScanCoverage, Mode=OneWay}"/>
+            </TextBlock>
+            <WrapPanel Margin="0,0,0,4"
+                       Visibility="{Binding ShowScannerRecoveryActions, Converter={StaticResource BoolToVisibilityConverter}}">
+                <controls:IconTextButton Label="Open folder to retry" Command="{Binding OpenFolderToRetryCommand}" IsSecondary="True" IsCompact="True" Margin="0,0,8,0"/>
+                <controls:IconTextButton Label="Open scanner settings" Command="{Binding OpenScannerSettingsCommand}" IsSecondary="True" IsCompact="True"/>
+            </WrapPanel>
+            <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,8,0,0"
+                    Visibility="{Binding ShowReviewedBaselineNotice, Converter={StaticResource BoolToVisibilityConverter}}">
+                <DockPanel LastChildFill="True">
+                    <controls:IconTextButton DockPanel.Dock="Right" Label="Create baseline" IconSvgSource="pack://application:,,,/Assets/create_baseline.svg"
+                        Command="{Binding CreateReviewedBaselineCommand}" IsCompact="True" Margin="12,0,0,0"
+                        ToolTip="Review security decisions and confirm trust. Files are checked again before the new baseline is activated."/>
+                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#334155" FontSize="12">
+                        <Run Text="{Binding ReviewSummary, Mode=OneWay}" FontWeight="SemiBold" Foreground="#1D4ED8"/><Run Text=". "/>
+                        <Run Text="{Binding BaselineReviewGuidance, Mode=OneWay}"/>
+                    </TextBlock>
+                </DockPanel>
+            </Border>
+        <Border
+                Margin="0,8,0,8"
+                Padding="8,6"
+                Background="#F8FAFC"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1"
+                CornerRadius="6">
+            <WrapPanel VerticalAlignment="Center">
+                <TextBlock Text="Change type:" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,8,0"/>
+                <ComboBox Style="{StaticResource ToolbarComboBox}" Width="180"
+                          ItemsSource="{Binding Source={StaticResource ScanFilters}}"
+                          SelectedItem="{Binding SelectedFilter}"/>
+                <Border Width="1" Height="22" Background="#E2E8F0" Margin="12,2,8,2"/>
+                <controls:IconTextButton IconSvgSource="pack://application:,,,/Assets/ask_ai_white.svg"
+                                         Label="{Binding AskSelectionLabel}" IsAccent="True" Margin="0,0,6,0"
+                                         Command="{Binding AskSelectedScanCommand}"
+                                         ToolTip="{Binding AskSelectionHelp}"
+                                         ToolTipService.ShowOnDisabled="True"/>
+                <controls:IconTextButton IconSvgSource="pack://application:,,,/Assets/view_diff.svg"
+                                         Label="View changes"
+                                         IsSecondary="True"
+                                         Command="{Binding ViewDiffCommand}"
+                                         ToolTip="Compare the selected file change against the baseline (side-by-side diff)."/>
+                <controls:IconTextButton IconSvgSource="pack://application:,,,/Assets/revert_file.svg"
+                                         Label="Revert file"
+                                         Margin="6,0,0,0"
+                                         IsSecondary="True"
+                                         Command="{Binding UndoSelectedChangeCommand}"
+                                         ToolTip="Revert the selected row only: restore from baseline, remove an added file, or undo a rename. Current files are backed up first."/>
+                <controls:IconTextButton IconSvgSource="pack://application:,,,/Assets/revert_all.svg"
+                                         Label="Revert all"
+                                         Margin="6,0,0,0"
+                                         IsSecondary="True"
+                                         Command="{Binding UndoScanChangesCommand}"
+                                         ToolTip="With one scan selected above, roll back every change that scan reported (uses that scan’s baseline). Does not remove the scan from history. Backs up current files first."/>
+                <controls:IconTextButton IconSvgSource="pack://application:,,,/Assets/open_restore.svg"
+                                         Label="Restore from baseline"
+                                         Margin="6,0,0,0"
+                                         IsSecondary="True"
+                                         Command="{Binding OpenInRestoreCommand}"
+                                         ToolTip="Jump to the Restore page for this target and baseline to review and restore files individually."/>
+
+            </WrapPanel>
+        </Border>
+
+        </StackPanel>
+
+        <DataGrid x:Name="ChangesGrid"
+                  IsEnabled="{Binding CanChangeSelection}"
+                  SelectionMode="Extended"
+                  Grid.Row="6"
+                  ItemsSource="{Binding FilteredChanges}"
+                  SelectedItem="{Binding SelectedChange}"
+                  SelectionChanged="ChangesGrid_SelectionChanged"
+                  MouseDoubleClick="ChangesGrid_MouseDoubleClick"
+                  MinHeight="0"
+                  VerticalAlignment="Stretch"
+                  Background="#FFFFFF"
+                  BorderBrush="#E2E8F0"
+                  BorderThickness="1"
+                  VerticalScrollBarVisibility="Auto">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Target" Binding="{Binding TargetName}" Width="140"
+                                      Visibility="{Binding DataContext.ShowTargetColumn, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                <DataGridTextColumn Header="Type" Binding="{Binding ChangeTypeDisplay}" Width="120"/>
+                <DataGridTextColumn Header="Review" Binding="{Binding ReviewStatus}" Width="110"/>
+                <DataGridTextColumn Header="Path" Binding="{Binding PathDisplay}" Width="2*"/>
+                <DataGridTextColumn Header="Baseline Hash" Binding="{Binding BaselineHash}" Width="*"/>
+                <DataGridTextColumn Header="Current Hash" Binding="{Binding CurrentHash}" Width="*"/>
+                <DataGridTemplateColumn Header="Action" Width="70" CanUserSort="False">
+                    <DataGridTemplateColumn.CellStyle><Style TargetType="DataGridCell" BasedOn="{StaticResource AppDataGridCell}"><Setter Property="Padding" Value="8,2"/></Style></DataGridTemplateColumn.CellStyle>
+                    <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                        <Button Style="{StaticResource ReviewIconButton}" Command="{Binding DataContext.ToggleChangeReviewCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                CommandParameter="{Binding}" ToolTip="{Binding ReviewActionLabel}" AutomationProperties.Name="{Binding ReviewActionLabel}" AutomationProperties.HelpText="{Binding ReviewActionHelp}">
+                            <svgc:SvgViewbox Source="{Binding ReviewActionIcon}" Width="16" Height="16" Stretch="Uniform"/>
+                        </Button>
+                    </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Grid.Row="7">
+            <WrapPanel Margin="0,6,0,2">
+                <TextBlock Text="{Binding ReviewSummary}" Foreground="#475569" FontSize="12" VerticalAlignment="Center"/>
+                <Button Style="{StaticResource InformationIconButton}" Width="22" Height="22" Background="Transparent" BorderThickness="0" Foreground="#2563EB" Cursor="Hand" Margin="4,0,0,0" Padding="0" Click="ReviewInfo_Click" ToolTip="How reviewing changes and creating a baseline work" AutomationProperties.Name="Integrity review information">
+                    <svgc:SvgViewbox Source="pack://application:,,,/Assets/information.svg" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Button>
+                <TextBlock Text="Double-click a row to view differences." Foreground="#64748B" FontSize="11" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            </WrapPanel>
+            <controls:GridPager
+                            DataContext="{Binding ChangesPager}"
+                            Margin="0,6,0,0"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="8" Text="{Binding StatusMessage}" Foreground="#64748B" Margin="0,12,0,0" TextWrapping="Wrap"/>
+    </Grid>
+</UserControl>

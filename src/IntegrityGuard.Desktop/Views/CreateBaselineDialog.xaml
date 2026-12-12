@@ -1,0 +1,26 @@
+<Window x:Class="IntegrityGuard.Desktop.Views.CreateBaselineDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+        Title="Create baseline" Width="620" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="#F8FAFC">
+    <StackPanel Margin="24">
+        <TextBlock Text="Create baseline" FontSize="22" FontWeight="SemiBold" Foreground="#0F172A"/>
+        <TextBlock x:Name="TargetNameText" FontWeight="SemiBold" Margin="0,14,0,4"/>
+        <TextBlock x:Name="TargetPathText" Foreground="#64748B" TextWrapping="Wrap"/>
+        <TextBlock x:Name="DescriptionText" TextWrapping="Wrap" Foreground="#334155" Margin="0,16,0,16"/>
+        <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16">
+            <StackPanel>
+                <CheckBox x:Name="KeepCopiesCheckBox" Content="Keep file copies for restore" FontWeight="SemiBold"/>
+                <TextBlock Text="Uses additional disk space. Without copies, IntegrityGuard can detect changes but cannot restore file contents from this baseline."
+                           TextWrapping="Wrap" Foreground="#64748B" Margin="22,8,0,0"/>
+            </StackPanel>
+        </Border>
+        <TextBlock Text="Create a baseline only after confirming these files are trusted. Large folders may take a while." TextWrapping="Wrap" Foreground="#64748B" Margin="0,14,0,18"/>
+        <Border x:Name="SecurityReviewSection" Background="#EFF6FF" CornerRadius="8" Padding="12" Margin="0,0,0,14"><StackPanel><TextBlock Text="SECURITY REVIEW" FontWeight="SemiBold"/><TextBlock x:Name="SecurityReviewCounts" TextWrapping="Wrap" Margin="0,6,0,4"/><TextBlock x:Name="SecurityReviewSource" TextWrapping="Wrap" Foreground="#64748B" Margin="0,0,0,6"/><TextBlock x:Name="SecurityReviewGuidance" TextWrapping="Wrap" Foreground="#64748B"/></StackPanel></Border>
+        <CheckBox x:Name="ReviewedChangesCheckBox" Margin="0,0,0,16"><TextBlock Text="I reviewed file changes and security decisions, and trust the current files. Accepted risks remain unresolved vulnerabilities." TextWrapping="Wrap"/></CheckBox>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+            <controls:IconTextButton Label="Cancel" IsSecondary="True" IsCancel="True" Margin="0,0,8,0"/>
+            <controls:IconTextButton Label="Create baseline" IconSvgSource="pack://application:,,,/Assets/create_baseline.svg" IsEnabled="{Binding IsChecked, ElementName=ReviewedChangesCheckBox}" IsDefault="True" Click="Create_Click"/>
+        </StackPanel>
+    </StackPanel>
+</Window>

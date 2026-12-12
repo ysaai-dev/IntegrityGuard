@@ -1,0 +1,18 @@
+[
+  {
+    "file": "Acornima-LICENSE.txt",
+    "source": "https://raw.githubusercontent.com/adams85/acornima/master/LICENSE"
+  },
+  {
+    "file": "Acornima-NOTICE.txt",
+    "source": "https://raw.githubusercontent.com/adams85/acornima/master/NOTICE"
+  },
+  {
+    "file": "PHP-Parser-LICENSE.txt",
+    "source": "https://raw.githubusercontent.com/DEVSENSE/Parsers/master/LICENSE"
+  },
+  {
+    "file": "Roslyn-LICENSE.txt",
+    "source": "https://raw.githubusercontent.com/dotnet/roslyn/main/License.txt"
+  }
+]

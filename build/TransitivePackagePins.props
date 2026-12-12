@@ -1,0 +1,6 @@
+<Project>
+  <!-- Pin transitive packages with known NU1903 advisories (patched versions). -->
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'IntegrityGuard.Desktop' or '$(MSBuildProjectName)' == 'IntegrityGuard.Agent' or '$(MSBuildProjectName)' == 'IntegrityGuard.Infrastructure.Tests'">
+    <PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.13" />
+  </ItemGroup>
+</Project>

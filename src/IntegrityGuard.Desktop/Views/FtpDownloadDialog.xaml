@@ -1,0 +1,143 @@
+<Window x:Class="IntegrityGuard.Desktop.Views.FtpDownloadDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+        xmlns:help="clr-namespace:IntegrityGuard.Desktop.Help"
+        xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
+        Title="Download from FTP" Width="1080" Height="780" MinWidth="860" MinHeight="560"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResizeWithGrip" Background="#F8FAFC">
+ <Window.Resources>
+
+        <Style x:Key="FtpCard" TargetType="Border">
+            <Setter Property="Background" Value="White"/><Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="8"/><Setter Property="Padding" Value="16"/>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="20">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,14">
+            <TextBlock x:Name="HeaderText" Text="Download from FTP server" FontSize="22" FontWeight="SemiBold" Foreground="#0F172A"/>
+            <TextBlock Text="Connect, open the remote folder you want, then download its contents to your computer." Foreground="#64748B" TextWrapping="Wrap" Margin="0,5,0,0"/>
+            <TextBlock x:Name="SyncHintText" Visibility="Collapsed" TextWrapping="Wrap" Foreground="#92400E" Margin="0,6,0,0"
+                       Text="Downloads overwrite files in the monitored folder. Your trusted baseline stays unchanged. Scan afterward to review changes."/>
+        </StackPanel>
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel x:Name="FormPanel" Margin="0,0,8,0">
+                <Border Style="{StaticResource FtpCard}" Margin="0,0,0,14">
+                    <StackPanel>
+                        <TextBlock Text="1  Connection" FontWeight="SemiBold" FontSize="15" Foreground="#0F172A" Margin="0,0,0,10"/>
+                        <Grid x:Name="ProfilePanel" Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <TextBlock Text="Saved profile" VerticalAlignment="Center" Foreground="#475569" Margin="0,0,14,0"/>
+                            <ComboBox Grid.Column="1" x:Name="ProfileComboBox" DisplayMemberPath="Name" SelectionChanged="ProfileComboBox_SelectionChanged" ToolTip="Manage saved connections in Settings → Sources."/>
+                        </Grid>
+                        <Expander x:Name="ConnectionExpander" Header="Connection details" IsExpanded="True">
+                            <Grid Margin="0,10,0,10">
+                                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="85"/></Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                <StackPanel Grid.ColumnSpan="3" Margin="0,0,0,10">
+                                    <controls:FieldLabelWithHelp Label="Host" HelpTopicKey="{x:Static help:FieldHelpTopics.FtpHost}" LabelMargin="0"/>
+                                    <TextBox x:Name="HostTextBox" Padding="7" TextChanged="ConnectionEdited" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4">
+                                    <controls:FieldLabelWithHelp Label="Port" HelpTopicKey="{x:Static help:FieldHelpTopics.FtpPort}" LabelMargin="0"/>
+                                    <TextBox x:Name="PortTextBox" Text="21" Padding="7" TextChanged="ConnectionEdited" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="0">
+                                    <controls:FieldLabelWithHelp Label="Username" HelpTopicKey="{x:Static help:FieldHelpTopics.FtpUsername}" LabelMargin="0"/>
+                                    <TextBox x:Name="UsernameTextBox" Padding="7" TextChanged="ConnectionEdited" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <StackPanel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="3">
+                                    <controls:FieldLabelWithHelp Label="Password" HelpTopicKey="{x:Static help:FieldHelpTopics.FtpPassword}" LabelMargin="0"/>
+                                    <PasswordBox x:Name="PasswordBox" Padding="7" PasswordChanged="ConnectionEdited" Margin="0,4,0,0"/>
+                                </StackPanel>
+                                <WrapPanel Grid.Row="2" Grid.ColumnSpan="5" Margin="0,10,0,0">
+                                    <CheckBox x:Name="PassiveModeCheckBox" Content="Passive mode" IsChecked="True" Checked="ConnectionEdited" Unchecked="ConnectionEdited" VerticalAlignment="Center"/>
+                                    <controls:HelpHintButton HelpTopicKey="{x:Static help:FieldHelpTopics.FtpPassiveMode}" Margin="6,0,18,0"/>
+                                    <CheckBox x:Name="FtpsCheckBox" Content="Use FTPS (explicit)" Checked="ConnectionEdited" Unchecked="ConnectionEdited" VerticalAlignment="Center"/>
+                                    <controls:HelpHintButton HelpTopicKey="{x:Static help:FieldHelpTopics.FtpFtps}" Margin="6,0,0,0"/>
+                                </WrapPanel>
+                            </Grid>
+                        </Expander>
+                        <DockPanel Margin="0,8,0,0">
+                            <controls:IconTextButton x:Name="ConnectButton" Label="Connect" IconSvgSource="pack://application:,,,/Assets/link_source_profiles.svg" IsSecondary="True" Click="Connect_Click" DockPanel.Dock="Right"/>
+                            <TextBlock x:Name="ConnectionStatusText" Text="Choose a saved profile or enter connection details." Foreground="#64748B" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource FtpCard}">
+                        <Grid>
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                            <TextBlock Text="2  Remote source" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A"/>
+                            <DockPanel Grid.Row="1" Margin="0,10,0,8">
+                                <WrapPanel DockPanel.Dock="Right">
+                                    <controls:IconTextButton x:Name="RemoteUpButton" Label="Up" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/folder_up.svg" Click="RemoteUp_Click"/>
+                                    <controls:IconTextButton x:Name="RemoteRefreshButton" Label="Refresh" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/refresh.svg" Margin="4,0,0,0" Click="RefreshRemote_Click"/>
+                                </WrapPanel>
+                                <TextBlock x:Name="RemotePathText" Text="/" Foreground="#334155" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            </DockPanel>
+                            <TextBlock Grid.Row="2" Text="Double-click to open a folder. The open folder is the download source." Foreground="#64748B" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                            <ListBox Grid.Row="3" x:Name="RemoteEntriesList" Height="220" BorderBrush="#E2E8F0" MouseDoubleClick="RemoteEntriesList_MouseDoubleClick" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="4,5">
+                                            <svgc:SvgViewbox Width="18" Height="18" Margin="0,0,8,0">
+                                                <svgc:SvgViewbox.Style>
+                                                    <Style TargetType="svgc:SvgViewbox">
+                                                        <Setter Property="Source" Value="pack://application:,,,/Assets/open_file.svg"/>
+                                                        <Style.Triggers><DataTrigger Binding="{Binding IsDirectory}" Value="True"><Setter Property="Source" Value="pack://application:,,,/Assets/local_folder.svg"/></DataTrigger></Style.Triggers>
+                                                    </Style>
+                                                </svgc:SvgViewbox.Style>
+                                            </svgc:SvgViewbox>
+                                            <TextBlock Text="{Binding Name}" VerticalAlignment="Center" ToolTip="{Binding FullPath}" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource FtpCard}">
+                        <StackPanel>
+                            <TextBlock Text="3  Local destination" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,10"/>
+                            <controls:FieldLabelWithHelp x:Name="LocalDestinationLabel" Label="Download into" HelpTopicKey="{x:Static help:FieldHelpTopics.FtpLocalDestination}" LabelMargin="0,0,0,4"/>
+                            <DockPanel>
+                                <controls:IconTextButton x:Name="BrowseLocalButton" Label="Browse" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/local_folder.svg" Margin="8,0,0,0" Click="BrowseLocal_Click" DockPanel.Dock="Right"/>
+                                <TextBox x:Name="LocalPathTextBox" Padding="7" IsReadOnly="True" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <StackPanel x:Name="AfterDownloadPanel" Margin="0,16,0,0">
+                                <controls:FieldLabelWithHelp Label="Monitored folder name" HelpTopicKey="{x:Static help:FieldHelpTopics.FtpMonitorName}" LabelMargin="0,0,0,4"/>
+                                <TextBox x:Name="MonitorNameTextBox" Padding="7"/>
+                                <Expander Header="Monitoring exclusions (optional)" Margin="0,12,0,0">
+                                    <TextBox x:Name="MonitorExclusionsTextBox" AcceptsReturn="True" TextWrapping="Wrap" Height="70" Padding="7" VerticalScrollBarVisibility="Auto" Margin="0,6,0,0" ToolTip="One pattern per line, applied to monitored scans after download."/>
+                                </Expander>
+                                <TextBlock Text="After download, create a trusted baseline before the first integrity scan." Foreground="#64748B" TextWrapping="Wrap" FontSize="12" Margin="0,12,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <Expander x:Name="DownloadExclusionsExpander" Header="Download exclusions (optional)" Margin="0,14,0,0">
+                    <StackPanel Margin="0,6,0,0">
+                        <TextBlock Text="One pattern per line, such as images, *.jpg, or *.zip. Matching items are not downloaded. New downloads start with image exclusions; remove any pattern to include those files." Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                        <TextBox x:Name="DownloadExclusionsTextBox" AcceptsReturn="True" TextWrapping="Wrap" Height="72" Padding="7" VerticalScrollBarVisibility="Auto"/>
+                    </StackPanel>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+        <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,12,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                    <TextBlock x:Name="RemoteSourceHintText" Text="Download source: connect to choose a remote folder." Foreground="#334155" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="StatusText" Foreground="#64748B" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                    <controls:IconTextButton Label="Cancel" IsSecondary="True" IsCancel="True" Margin="0,0,8,0"/>
+                    <controls:IconTextButton x:Name="PrimaryActionButton" Label="Download and add folder" IconSvgSource="pack://application:,,,/Assets/sync_from_ftp.svg" IsEnabled="False" ToolTip="Connect and open the source folder, then choose a local destination." Click="PrimaryAction_Click"/>
+                </WrapPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
+

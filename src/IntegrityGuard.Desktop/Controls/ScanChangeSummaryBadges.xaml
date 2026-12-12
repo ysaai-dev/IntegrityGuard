@@ -1,0 +1,96 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Controls.ScanChangeSummaryBadges"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="BadgeControl"
+             xmlns:conv="clr-namespace:IntegrityGuard.Desktop.Converters"
+             ToolTip="{Binding ChangesSummary}">
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <conv:PositiveIntToVisibilityConverter x:Key="PositiveIntToVisibilityConverter"/>
+        <Style x:Key="ChangeBadge" TargetType="Border">
+            <Setter Property="CornerRadius" Value="3"/>
+            <Setter Property="Padding" Value="4,1"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+        <Style x:Key="BadgeLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="LineHeight" Value="14"/>
+            <Setter Property="LineStackingStrategy" Value="BlockLineHeight"/>
+        </Style>
+    </UserControl.Resources>
+    <WrapPanel VerticalAlignment="Center">
+        <Border Style="{StaticResource ChangeBadge}" Background="#F0FDF4" BorderBrush="#BBF7D0"
+                Visibility="{Binding AddedCount, Converter={StaticResource PositiveIntToVisibilityConverter}}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="+" FontWeight="Bold" Foreground="#16A34A" Style="{StaticResource BadgeLabel}"/>
+                <TextBlock Text="{Binding AddedCount}" FontWeight="SemiBold" Foreground="#0F172A" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+                <TextBlock Text="added" Foreground="#64748B" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ChangeBadge}" Background="#FFF7ED" BorderBrush="#FDBA74"
+                Visibility="{Binding ModifiedCount, Converter={StaticResource PositiveIntToVisibilityConverter}}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="&#xE70F;" FontFamily="Segoe MDL2 Assets" Foreground="#EA7528" FontSize="11" Style="{StaticResource BadgeLabel}"/>
+                <TextBlock Text="{Binding ModifiedCount}" FontWeight="SemiBold" Foreground="#0F172A" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+                <TextBlock Text="modified" Foreground="#64748B" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ChangeBadge}" Background="#FEF2F2" BorderBrush="#FECACA"
+                Visibility="{Binding DeletedCount, Converter={StaticResource PositiveIntToVisibilityConverter}}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" Foreground="#DC2626" FontSize="11" Style="{StaticResource BadgeLabel}"/>
+                <TextBlock Text="{Binding DeletedCount}" FontWeight="SemiBold" Foreground="#0F172A" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+                <TextBlock Text="deleted" Foreground="#64748B" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ChangeBadge}" Background="#EFF6FF" BorderBrush="#BFDBFE"
+                Visibility="{Binding RenamedCount, Converter={StaticResource PositiveIntToVisibilityConverter}}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="&#xE72A;" FontFamily="Segoe MDL2 Assets" Foreground="#2563EB" FontSize="11" Style="{StaticResource BadgeLabel}"/>
+                <TextBlock Text="{Binding RenamedCount}" FontWeight="SemiBold" Foreground="#0F172A" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+                <TextBlock Text="renamed" Foreground="#64748B" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ChangeBadge}" Background="#F5F3FF" BorderBrush="#DDD6FE"
+                Visibility="{Binding PermissionChangedCount, Converter={StaticResource PositiveIntToVisibilityConverter}}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" Foreground="#7C3AED" FontSize="11" Style="{StaticResource BadgeLabel}"/>
+                <TextBlock Text="{Binding PermissionChangedCount}" FontWeight="SemiBold" Foreground="#0F172A" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+                <TextBlock Text="permissions" Foreground="#64748B" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ChangeBadge}" Background="#FEF2F2" BorderBrush="#FECACA"
+                Visibility="{Binding ErrorCount, Converter={StaticResource PositiveIntToVisibilityConverter}}">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="&#xE783;" FontFamily="Segoe MDL2 Assets" Foreground="#DC2626" FontSize="11" Style="{StaticResource BadgeLabel}"/>
+                <TextBlock Text="{Binding ErrorCount}" FontWeight="SemiBold" Foreground="#0F172A" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+                <TextBlock Text="errors" Foreground="#64748B" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+            </StackPanel>
+        </Border>
+        <Border Background="#F8FAFC" BorderBrush="#E2E8F0">
+            <Border.Style>
+                <Style TargetType="Border" BasedOn="{StaticResource ChangeBadge}">
+                    <Setter Property="Visibility" Value="{Binding ShowUnchangedOnlyBadge, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IncludeUnchangedWithChanges, ElementName=BadgeControl}" Value="True">
+                            <Setter Property="Visibility" Value="{Binding UnchangedCount, Converter={StaticResource PositiveIntToVisibilityConverter}}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="&#xE8FD;" FontFamily="Segoe MDL2 Assets" Foreground="#64748B" FontSize="11" Style="{StaticResource BadgeLabel}"/>
+                <TextBlock Text="{Binding UnchangedCount}" FontWeight="SemiBold" Foreground="#0F172A" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+                <TextBlock Text="unchanged" Foreground="#64748B" Style="{StaticResource BadgeLabel}" Margin="3,0,0,0"/>
+            </StackPanel>
+        </Border>
+        <TextBlock Text="No changes"
+                   Foreground="#64748B"
+                   Style="{StaticResource BadgeLabel}"
+                   VerticalAlignment="Center"
+                   Visibility="{Binding ShowNoChangesLabel, Converter={StaticResource BoolToVisibilityConverter}}"/>
+    </WrapPanel>
+</UserControl>

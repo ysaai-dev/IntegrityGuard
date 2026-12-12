@@ -1,0 +1,20 @@
+<Window x:Class="IntegrityGuard.Desktop.Views.FindingReviewDialog"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls" Title="Manual review" Width="620" Height="680" MinHeight="480" MinWidth="480" WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="#F8FAFC">
+ <Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <StackPanel><TextBlock Text="Manual review" FontSize="22" FontWeight="SemiBold"/><TextBlock x:Name="IssueText" TextWrapping="Wrap" Foreground="#475569" Margin="0,8,0,12"/></StackPanel>
+  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel>
+   <TextBlock Text="Decision" FontWeight="SemiBold"/>
+   <ComboBox x:Name="StatusCombo" SelectionChanged="Status_Changed" Margin="0,6,0,14"><ComboBoxItem Content="Open"/><ComboBoxItem Content="Accepted risk"/><ComboBoxItem Content="False positive"/></ComboBox>
+   <TextBlock Text="Reason (required)" FontWeight="SemiBold"/>
+   <TextBox x:Name="ReasonText" AcceptsReturn="True" TextWrapping="Wrap" Height="112" MaxLength="2000" VerticalScrollBarVisibility="Auto" Margin="0,6,0,14"/>
+   <StackPanel x:Name="RiskDateSection" Visibility="Collapsed"><TextBlock Text="Review risk by (optional)"/><DatePicker x:Name="ReviewDatePicker" Margin="0,6,0,14"/></StackPanel>
+   <TextBlock Text="Accepted risk means the issue is understood and intentionally retained. False positive means you determined the finding does not apply. Choose Open to reopen a decision." TextWrapping="Wrap" Foreground="#475569" Margin="0,0,0,12"/>
+   <TextBlock Text="Applies to this folder, scanner, rule/CVE, file and line/package across rescans. Changed file evidence or an elapsed risk review date requires re-review. These decisions do not fix files or accept a baseline." TextWrapping="Wrap" Foreground="#64748B" Margin="0,0,0,12"/>
+   <TextBlock x:Name="PreviousReviewText" TextWrapping="Wrap" Foreground="#64748B" Margin="0,0,0,10"/>
+  </StackPanel></ScrollViewer>
+  <StackPanel Grid.Row="2" Margin="0,12,0,0"><TextBlock x:Name="ErrorText" Foreground="#B91C1C" TextWrapping="Wrap" Margin="0,0,0,8"/>
+   <WrapPanel HorizontalAlignment="Right"><controls:IconTextButton Label="Cancel" IsSecondary="True" IsCancel="True" Margin="0,0,8,0"/><controls:IconTextButton Label="Save decision" IconSvgSource="pack://application:,,,/Assets/save_white.svg" Click="Save_Click" IsDefault="True"/></WrapPanel>
+  </StackPanel>
+ </Grid>
+</Window>

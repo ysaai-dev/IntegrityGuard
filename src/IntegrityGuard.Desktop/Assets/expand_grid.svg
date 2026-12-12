@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <g stroke="#1673E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- grid -->
+    <rect x="6.5" y="6.5" width="11" height="11" rx="1.75" ry="1.75"/>
+    <path d="M10.17 6.5V17.5"/>
+    <path d="M13.83 6.5V17.5"/>
+    <path d="M6.5 10.17H17.5"/>
+    <path d="M6.5 13.83H17.5"/>
+    <!-- expand arrows -->
+    <path d="M7.2 4.1H4.2V7.1"/>
+    <path d="M4.25 4.25L8.1 8.1"/>
+
+    <path d="M16.8 4.1H19.8V7.1"/>
+    <path d="M19.75 4.25L15.9 8.1"/>
+
+    <path d="M7.2 19.9H4.2V16.9"/>
+    <path d="M4.25 19.75L8.1 15.9"/>
+
+    <path d="M16.8 19.9H19.8V16.9"/>
+    <path d="M19.75 19.75L15.9 15.9"/>
+  </g>
+</svg>

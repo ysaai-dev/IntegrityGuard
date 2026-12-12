@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <defs>
+    <linearGradient id="paper" x1="4" y1="2" x2="17" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="1" stop-color="#D8E9FF"/></linearGradient>
+    <linearGradient id="cyan" x1="12" y1="11" x2="21" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#A4F8F6"/><stop offset="1" stop-color="#3C93F2"/></linearGradient>
+    <linearGradient id="navy" x1="6" y1="6" x2="17" y2="19" gradientUnits="userSpaceOnUse"><stop stop-color="#2369D2"/><stop offset="1" stop-color="#102B77"/></linearGradient>
+  </defs>
+  <path d="M5 2.7h9l3.6 3.7v12.1c0 .83-.67 1.5-1.5 1.5H5c-.83 0-1.5-.67-1.5-1.5V4.2c0-.83.67-1.5 1.5-1.5Z" fill="url(#paper)" stroke="#16346F" stroke-width="1.1" stroke-linejoin="round"/>
+  <path d="M14 2.7v3.1c0 .55.45 1 1 1h2.6" fill="#8BD8F8" stroke="#16346F" stroke-width=".9" stroke-linejoin="round"/>
+  <path d="M6.3 8.7h7M6.3 11.2h6.4M6.3 13.7h4.5" stroke="url(#navy)" stroke-width="1.35" stroke-linecap="round"/>
+  <circle cx="15.2" cy="15.3" r="4.15" fill="url(#cyan)" stroke="#153777" stroke-width="1.35"/>
+  <circle cx="15.2" cy="15.3" r="2.55" fill="#F7FDFF" fill-opacity=".4"/>
+  <path d="m18.25 18.35 3.1 3.1" stroke="#14347A" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="m18.25 18.35 3.1 3.1" stroke="#8CEAF9" stroke-width="1.55" stroke-linecap="round"/>
+</svg>

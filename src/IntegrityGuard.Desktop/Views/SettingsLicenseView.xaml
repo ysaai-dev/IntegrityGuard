@@ -1,0 +1,69 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Views.SettingsLicenseView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls">
+    <UserControl.Resources>
+        <Style x:Key="OptionalText" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Style.Triggers>
+                <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                <Trigger Property="Text" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Top">
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Margin="0,0,0,16">
+                <StackPanel>
+                    <StackPanel Margin="24,22,24,20">
+                        <TextBlock Text="License &amp; activation" FontSize="20" FontWeight="SemiBold" Foreground="#0F172A"/>
+                        <TextBlock Text="Manage your IntegrityGuard license on this device." Foreground="#64748B" TextWrapping="Wrap" Margin="0,6,0,0"/>
+                    </StackPanel>
+                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="0,1,0,1" Padding="24,16">
+                        <StackPanel>
+                            <TextBlock Text="LICENSE STATUS" FontSize="10" FontWeight="SemiBold" Foreground="#64748B" Margin="0,0,0,8"/>
+                            <Border HorizontalAlignment="Left" CornerRadius="12" Padding="10,4">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#F1F5F9"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Status}" Value="Valid"><Setter Property="Background" Value="#DCFCE7"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Expired"><Setter Property="Background" Value="#FEF3C7"/></DataTrigger>
+                                            <DataTrigger Binding="{Binding Status}" Value="Invalid"><Setter Property="Background" Value="#FEE2E2"/></DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding Status}" FontWeight="SemiBold" Foreground="#334155" FontSize="12"/>
+                            </Border>
+                            <TextBlock Text="{Binding Details}" Style="{StaticResource OptionalText}" Foreground="#334155" Margin="0,12,0,0" LineHeight="22"/>
+                            <TextBlock Text="{Binding Feedback}" Style="{StaticResource OptionalText}" Foreground="#475569" Margin="0,10,0,0" LineHeight="20"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Margin="24,20,24,24">
+                        <Label Content="License key" Target="{Binding ElementName=LicenseKeyInput}" Padding="0" FontWeight="SemiBold" Foreground="#0F172A"/>
+                        <TextBlock Text="Copy the complete key from your registration email and paste it below." TextWrapping="Wrap" Foreground="#64748B" Margin="0,6,0,12"/>
+                        <TextBox x:Name="LicenseKeyInput" Text="{Binding LicenseText, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                 Height="112" MaxLength="65536" Padding="12,10" Margin="0,0,0,8"
+                                 FontFamily="Consolas" FontSize="12" Background="#FAFBFD" BorderBrush="#CBD5E1"
+                                 AutomationProperties.Name="License key"/>
+                        <TextBlock Text="Activation is saved automatically for your Windows account." TextWrapping="Wrap" Foreground="#64748B" FontSize="11" Margin="0,0,0,20"/>
+                        <TextBlock Text="Activation is reported to the license portal when connected. Offline activation remains available." TextWrapping="Wrap" Foreground="#64748B" FontSize="11" Margin="0,0,0,20"/>
+                        <WrapPanel>
+                            <controls:IconTextButton Label="Activate license" Command="{Binding ActivateCommand}"
+                                                     IconSvgSource="pack://application:,,,/Assets/activate_license_white.svg"
+                                                     MinHeight="36" LabelFontSize="12" Padding="14,8" VerticalAlignment="Top" Margin="0,0,12,8"/>
+                            <controls:IconTextButton Label="Refresh status" IconSvgSource="pack://application:,,,/Assets/refresh.svg"
+                                                     IsSecondary="True" Command="{Binding RefreshCommand}"
+                                                     ToolTip="Recheck the saved license and its expiry date"
+                                                     MinHeight="36" LabelFontSize="12" Padding="14,8" VerticalAlignment="Top" Margin="0,0,0,8"/>
+                            <controls:IconTextButton Label="Renew free license" IsSecondary="True" Command="{Binding RenewLicenseCommand}"
+                                                     ToolTip="Open email-verified free renewal in your browser"
+                                                     MinHeight="36" LabelFontSize="12" Padding="14,8" VerticalAlignment="Top" Margin="12,0,0,8"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

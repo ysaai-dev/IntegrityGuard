@@ -1,0 +1,75 @@
+<Window x:Class="IntegrityGuard.Desktop.Views.AgentJobDetailsDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+        Title="Job details" Width="900" Height="650" MinWidth="520" MinHeight="360"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="#F8FAFC" KeyDown="Window_KeyDown">
+    <Grid Margin="22">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,18">
+            <TextBlock Text="Job details" FontSize="22" FontWeight="SemiBold" Foreground="#0F172A"/>
+            <TextBlock Text="Status updates automatically while this window is open." Foreground="#64748B" Margin="0,5,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+        <TabControl Grid.Row="1"><TabItem Header="Overview">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="18">
+                <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A" TextWrapping="Wrap"/>
+                    <TextBlock Text="{Binding FolderName}" FontWeight="SemiBold" Foreground="#334155" Margin="0,8,0,3"/>
+                    <TextBlock Text="{Binding FolderPath}" TextWrapping="Wrap" Foreground="#64748B" Margin="0,0,0,18"/>
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="STATUS" FontSize="11" FontWeight="Bold" Foreground="#64748B"/>
+                            <TextBlock Text="{Binding StatusDisplay}" Foreground="#1E3A8A" FontWeight="SemiBold" Margin="0,4,0,12"/>
+                            <TextBlock Text="SCHEDULE (LOCAL TIME)" FontSize="11" FontWeight="Bold" Foreground="#64748B"/>
+                            <TextBlock Text="{Binding ScheduleDisplay}" TextWrapping="Wrap" Margin="0,4,10,0"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="NEXT RUN" FontSize="11" FontWeight="Bold" Foreground="#64748B"/>
+                            <TextBlock Text="{Binding NextRunDisplay}" TextWrapping="Wrap" Margin="0,4,0,12"/>
+                            <TextBlock Text="LAST RUN" FontSize="11" FontWeight="Bold" Foreground="#64748B"/>
+                            <TextBlock Text="{Binding LastRunDisplay}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock Text="WORKFLOW" FontSize="11" FontWeight="Bold" Foreground="#64748B"/>
+                    <TextBlock Text="{Binding WorkflowDisplay}" TextWrapping="Wrap" Foreground="#334155" Margin="0,4,0,6"/>
+                    <TextBlock Text="{Binding ScannerPlanNote}" TextWrapping="Wrap" Foreground="#64748B" Margin="0,0,0,18"/>
+                    <TextBlock Text="LATEST RESULT" FontSize="11" FontWeight="Bold" Foreground="#64748B"/>
+                    <TextBox Style="{StaticResource SelectableDetailTextBox}" Text="{Binding LastResultDisplay, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap" Background="Transparent"
+                             BorderThickness="0" Padding="0" Foreground="#334155" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+        </ScrollViewer>
+        </TabItem><TabItem Header="Run history">
+         <Grid Margin="12"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+          <DockPanel Margin="0,0,0,10">
+           <controls:IconTextButton DockPanel.Dock="Right" Label="Refresh history" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/refresh.svg" Click="RefreshHistory_Click"/>
+           <TextBlock Text="Past runs and Agent events for this job. Select an event to view its full details." TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          </DockPanel>
+          <DataGrid Grid.Row="1" x:Name="HistoryGrid" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionMode="Single"
+                    MouseDoubleClick="HistoryGrid_DoubleClick" SelectionChanged="HistoryGrid_SelectionChanged" HorizontalScrollBarVisibility="Disabled">
+           <DataGrid.Columns>
+            <DataGridTextColumn Header="When (local)" Binding="{Binding TimestampDisplay}" Width="145"/>
+            <DataGridTextColumn Header="Event" Binding="{Binding EventTypeDisplay}" Width="160"/>
+            <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="*"><DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style></DataGridTextColumn.ElementStyle></DataGridTextColumn>
+           </DataGrid.Columns>
+          </DataGrid>
+          <DockPanel Grid.Row="2" Margin="0,10,0,0">
+           <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Margin="0,0,12,0">
+            <TextBlock Text="Rows per page" VerticalAlignment="Center" Margin="0,0,6,0"/>
+            <ComboBox x:Name="HistoryPageSize" AutomationProperties.Name="Rows per page" MinWidth="65" VerticalAlignment="Center"/>
+           </StackPanel>
+           <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+            <controls:IconTextButton x:Name="HistoryDetailsButton" Label="View event" IsSecondary="True" IsEnabled="False" Click="HistoryDetails_Click"/>
+            <controls:IconTextButton x:Name="HistoryPreviousButton" Label="Previous" IsSecondary="True" Margin="8,0,0,0" Click="HistoryPrevious_Click"/>
+            <controls:IconTextButton x:Name="HistoryNextButton" Label="Next" IsSecondary="True" Margin="8,0,0,0" Click="HistoryNext_Click"/>
+           </StackPanel>
+           <TextBlock x:Name="HistoryStatus" TextWrapping="Wrap" Foreground="#64748B" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          </DockPanel>
+         </Grid>
+        </TabItem></TabControl>
+        <controls:IconTextButton Grid.Row="2" Label="Close" IconSvgSource="pack://application:,,,/Assets/close_dialog.svg"
+                                 IsSecondary="True" HorizontalAlignment="Right" Margin="0,16,0,0" Click="Close_Click"/>
+    </Grid>
+</Window>

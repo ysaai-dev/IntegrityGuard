@@ -1,0 +1,60 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Views.SettingsEmailView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls" Background="White">
+ <UserControl.Resources>
+  <Style TargetType="TextBox" BasedOn="{StaticResource RoundedTextBox}"><Setter Property="IsEnabled" Value="{Binding IsEditable}"/><Setter Property="MinWidth" Value="0"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Hidden"/></Style>
+  <Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/></Style>
+ </UserControl.Resources>
+ <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" SizeChanged="EmailLayout_SizeChanged">
+  <StackPanel Margin="24" MaxWidth="1200" HorizontalAlignment="Stretch">
+   <TextBlock Text="Email notifications" FontSize="22" FontWeight="SemiBold"/>
+   <TextBlock Text="Use your SMTP server or relay to send Agent job summaries. Email is optional." Foreground="#64748B" TextWrapping="Wrap" Margin="0,6,0,20"/>
+   <Expander Header="Using Gmail? Setup instructions" Margin="0,0,0,16">
+    <Border Background="#EFF6FF" CornerRadius="8" Padding="16" Margin="0,8,0,0">
+     <StackPanel>
+      <TextBlock Text="1. Turn on 2-Step Verification for your Google account." TextWrapping="Wrap" Margin="0,0,0,6"/>
+      <TextBlock TextWrapping="Wrap" Margin="0,0,0,6"><Run Text="2. Open "/><Hyperlink NavigateUri="https://myaccount.google.com/apppasswords" RequestNavigate="GmailHelp_RequestNavigate">Google App Passwords</Hyperlink><Run Text=", create one named IntegrityGuard, and copy the generated password without spaces."/></TextBlock>
+      <TextBlock Text="3. Use smtp.gmail.com and port 587. Enter your full Gmail address as both username and sender. Use the app password in the password field." TextWrapping="Wrap" Margin="0,0,0,6"/>
+      <TextBlock Text="4. Enter recipients, save your settings, then send a test email. No domain or DNS setup is needed." TextWrapping="Wrap" Margin="0,0,0,8"/>
+      <TextBlock TextWrapping="Wrap" Foreground="#475569"><Run Text="App passwords require 2-Step Verification and are unavailable with Advanced Protection; work or school accounts may restrict them. "/><Hyperlink NavigateUri="https://support.google.com/accounts/answer/185833" RequestNavigate="GmailHelp_RequestNavigate">Google setup help</Hyperlink></TextBlock>
+     </StackPanel>
+    </Border>
+   </Expander>
+   <Grid x:Name="ConnectionLayout"><Grid.ColumnDefinitions><ColumnDefinition x:Name="ConnectionColumn" Width="*"/><ColumnDefinition x:Name="SectionGap" Width="0"/><ColumnDefinition x:Name="DeliveryColumn" Width="0"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+   <Border x:Name="ConnectionCard" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16">
+    <StackPanel>
+     <TextBlock Text="1. SMTP connection" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+     <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <StackPanel><TextBlock Text="SMTP server"/><TextBox Text="{Binding Settings.Host, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,12"/></StackPanel>
+      <StackPanel Grid.Column="2"><TextBlock Text="Port"/><TextBox Text="{Binding PortText, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,12"/></StackPanel>
+     </Grid>
+     <TextBlock Text="STARTTLS required (usually port 587). Implicit TLS on port 465 is not supported." TextWrapping="Wrap" Foreground="#64748B" Margin="0,0,0,12"/>
+     <TextBlock Text="Username (leave empty only for a relay that permits it)"/><TextBox Text="{Binding Settings.Username, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,12"/>
+     <TextBlock Text="Password or app password"/><PasswordBox x:Name="PasswordInput" IsEnabled="{Binding IsEditable}" PasswordChanged="PasswordInput_Changed" Margin="0,4,0,4"/>
+     <TextBlock Text="{Binding PasswordStatus}" Foreground="#64748B" TextWrapping="Wrap"/>
+    </StackPanel>
+   </Border>
+   <StackPanel x:Name="DeliveryPanel" Grid.Row="1">
+   <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16"><StackPanel>
+   <TextBlock Text="2. Sender and recipients" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+   <TextBlock Text="Sender email address"/><TextBox Text="{Binding Settings.Sender, UpdateSourceTrigger=PropertyChanged}" Margin="0,4,0,12"/>
+   <TextBlock Text="Recipients (separate addresses with semicolons)"/><TextBox Text="{Binding Settings.Recipients, UpdateSourceTrigger=PropertyChanged}" TextWrapping="Wrap" Margin="0,4,0,16"/>
+   </StackPanel></Border>
+   <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,16"><StackPanel>
+   <TextBlock Text="3. When to notify" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,12"/>
+   <CheckBox IsEnabled="{Binding IsEditable}" IsChecked="{Binding Settings.Enabled}" Margin="0,0,0,16"><TextBlock Text="Enable email notifications for Agent jobs"/></CheckBox>
+   <TextBlock Text="Send a summary after:" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,10"/>
+   <CheckBox IsEnabled="{Binding IsEditable}" IsChecked="{Binding Settings.NotifyFailures}" Margin="0,0,0,8"><TextBlock Text="Failed jobs and jobs completed with scanner warnings"/></CheckBox>
+   <CheckBox IsEnabled="{Binding IsEditable}" IsChecked="{Binding Settings.NotifySuccess}" Margin="0,0,0,16"><TextBlock Text="Successfully completed jobs"/></CheckBox>
+   <TextBlock Text="Emails include Agent job summaries without attachments. Save changes before sending a test; tests also work when automatic notifications are off." TextWrapping="Wrap" Foreground="#64748B"/>
+   </StackPanel></Border>
+   </StackPanel></Grid>
+   <WrapPanel>
+    <controls:IconTextButton Label="Save email settings" IconSvgSource="pack://application:,,,/Assets/save_white.svg" Command="{Binding SaveCommand}" Margin="0,0,12,8"/>
+    <controls:IconTextButton Label="Send test email" IconSvgSource="pack://application:,,,/Assets/send_email.svg" IsSecondary="True" Command="{Binding SendTestCommand}" Margin="0,0,0,8" ToolTip="Uses the saved provider, settings and recipients, even when notifications are off. Save changes first."/>
+   </WrapPanel>
+   <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="#334155" Margin="0,8,0,0"/>
+   <Expander Header="Credential storage and Agent access" Margin="0,16,0,0"><TextBlock Text="Saving shared email settings requires administrator approval. Credentials are encrypted and access is restricted to the configuring user and LocalSystem Agent; custom service accounts need separate access." TextWrapping="Wrap" Foreground="#64748B" Margin="0,8,0,0"/></Expander>
+  </StackPanel>
+ </ScrollViewer>
+</UserControl>

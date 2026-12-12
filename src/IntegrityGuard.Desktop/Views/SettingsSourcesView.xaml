@@ -1,0 +1,63 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Views.SettingsSourcesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+             VerticalAlignment="Stretch"
+             HorizontalAlignment="Stretch">
+    <ScrollViewer VerticalScrollBarVisibility="Auto"
+                  VerticalAlignment="Stretch"
+                  HorizontalAlignment="Stretch">
+        <StackPanel>
+            <TextBlock TextWrapping="Wrap" Foreground="#64748B" Margin="0,0,0,16"
+                       Text="Shared source profiles store FTP and GitHub details once. Many monitored sites can use the same profile; each site sets its own FTP remote folder under Action → Link source profiles…"/>
+            <TextBlock Text="FTP profiles" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,8"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <controls:IconTextButton IconSvgSource="{Binding FtpAddProfileIconSource}"
+                                         Label="Add"
+                                         Command="{Binding AddFtpProfileCommand}"
+                                         ToolTip="Create a reusable FTP/FTPS connection profile."/>
+                <controls:IconTextButton IconSvgSource="{Binding FtpEditProfileIconSource}"
+                                         Label="Edit"
+                                         Margin="8,0,0,0"
+                                         IsSecondary="{Binding IsFtpEditSecondary}"
+                                         Command="{Binding EditFtpProfileCommand}"
+                                         ToolTip="Change the selected FTP profile (host, credentials, passive mode)."/>
+                <controls:IconTextButton Label="Delete" Margin="8,0,0,0" IsDanger="True" Command="{Binding DeleteFtpProfileCommand}"
+                                         ToolTip="Remove the selected FTP profile. Monitored folders keep local copies; links may break until reconfigured."/>
+            </StackPanel>
+            <DataGrid ItemsSource="{Binding FtpProfiles}" SelectedItem="{Binding SelectedFtpProfile}"
+                      AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                      HeadersVisibility="Column" MinHeight="120" MaxHeight="220" Margin="0,0,0,24"
+                      Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Details" Binding="{Binding Summary}" Width="2*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+            <TextBlock Text="GitHub profiles" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,8"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                <controls:IconTextButton IconSvgSource="{Binding GitHubAddProfileIconSource}"
+                                         Label="Add"
+                                         Command="{Binding AddGitHubProfileCommand}"
+                                         ToolTip="Create a GitHub profile (repo URL and optional token for private repos)."/>
+                <controls:IconTextButton IconSvgSource="{Binding GitHubEditProfileIconSource}"
+                                         Label="Edit"
+                                         Margin="8,0,0,0"
+                                         IsSecondary="{Binding IsGitHubEditSecondary}"
+                                         Command="{Binding EditGitHubProfileCommand}"
+                                         ToolTip="Edit the selected GitHub profile."/>
+                <controls:IconTextButton Label="Delete" Margin="8,0,0,0" IsDanger="True" Command="{Binding DeleteGitHubProfileCommand}"
+                                         ToolTip="Remove the selected GitHub profile."/>
+            </StackPanel>
+            <DataGrid ItemsSource="{Binding GitHubProfiles}" SelectedItem="{Binding SelectedGitHubProfile}"
+                      AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False"
+                      HeadersVisibility="Column" MinHeight="120" MaxHeight="220"
+                      Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                    <DataGridTextColumn Header="Details" Binding="{Binding Summary}" Width="2*"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

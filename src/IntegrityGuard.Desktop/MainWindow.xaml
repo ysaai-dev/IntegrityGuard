@@ -1,0 +1,423 @@
+<Window x:Class="IntegrityGuard.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:conv="clr-namespace:IntegrityGuard.Desktop.Converters"
+        xmlns:helpers="clr-namespace:IntegrityGuard.Desktop.Helpers"
+        xmlns:vm="clr-namespace:IntegrityGuard.Desktop.ViewModels"
+        xmlns:views="clr-namespace:IntegrityGuard.Desktop.Views"
+        xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
+        Title="{Binding WindowTitle}"
+        Icon="pack://application:,,,/Assets/IntegrityGuard.ico"
+        Height="800"
+        Width="1280"
+        MinHeight="640"
+        MinWidth="960"
+        Background="#F8FAFC"
+        WindowStartupLocation="CenterScreen">
+    <Window.InputBindings>
+        <KeyBinding Key="F1" Command="{Binding NavigateCommand}" CommandParameter="Help"/>
+    </Window.InputBindings>
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <conv:NavSidebarWidthConverter x:Key="NavSidebarWidthConverter"/>
+        <conv:NavigationKeyEqualsConverter x:Key="NavigationKeyEqualsConverter"/>
+        <FontFamily x:Key="NavIconFont">Segoe MDL2 Assets</FontFamily>
+
+        <Style x:Key="NavSidebarToggleButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="Transparent"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="NavSidebarButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Foreground" Value="#E2E8F0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Padding" Value="10,10"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="ToolTipService.Placement" Value="Right"/>
+            <Setter Property="ToolTipService.HorizontalOffset" Value="12"/>
+            <Setter Property="ToolTipService.VerticalOffset" Value="0"/>
+            <Setter Property="ToolTipService.ShowDuration" Value="60000"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#334155"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.92"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Value="True">
+                    <DataTrigger.Binding>
+                        <MultiBinding Converter="{StaticResource NavigationKeyEqualsConverter}">
+                            <Binding Path="Key"/>
+                            <Binding Path="DataContext.SelectedNavigationKey" RelativeSource="{RelativeSource AncestorType=Window}"/>
+                        </MultiBinding>
+                    </DataTrigger.Binding>
+                    <Setter Property="Background" Value="#1E293B"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding DataContext.IsSidebarExpanded, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                    <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                    <Setter Property="Padding" Value="8,10"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <DataTemplate DataType="{x:Type vm:NavigationItemViewModel}">
+            <Button Style="{StaticResource NavSidebarButton}"
+                    Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                    CommandParameter="{Binding Key}">
+                <Button.ToolTip>
+                    <ToolTip Style="{StaticResource NavSidebarToolTipStyle}">
+                        <StackPanel MaxWidth="280">
+                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Foreground="#F8FAFC"/>
+                            <TextBlock Text="{Binding Description}"
+                                       Margin="0,6,0,0"
+                                       TextWrapping="Wrap"
+                                       Foreground="#CBD5E1"/>
+                        </StackPanel>
+                    </ToolTip>
+                </Button.ToolTip>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid VerticalAlignment="Center">
+                        <TextBlock FontFamily="{StaticResource NavIconFont}"
+                                   Text="{Binding IconGlyph}"
+                                   FontSize="16"
+                                   VerticalAlignment="Center"
+                                   Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasSvgIcon}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <svgc:SvgViewbox Width="16"
+                                         Height="16"
+                                         Stretch="Uniform"
+                                         Source="{Binding IconSvgPackUri}">
+                            <svgc:SvgViewbox.Style>
+                                <Style TargetType="svgc:SvgViewbox">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding HasSvgIcon}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </svgc:SvgViewbox.Style>
+                        </svgc:SvgViewbox>
+                        <Ellipse Width="7"
+                                 Height="7"
+                                 Fill="#EA7528"
+                                 HorizontalAlignment="Right"
+                                 VerticalAlignment="Top"
+                                 Margin="0,-3,-4,0"
+                                 IsHitTestVisible="False">
+                            <Ellipse.Style>
+                                <Style TargetType="Ellipse">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <MultiDataTrigger>
+                                            <MultiDataTrigger.Conditions>
+                                                <Condition Binding="{Binding Key}" Value="Settings"/>
+                                                <Condition Binding="{Binding DataContext.UpdateAvailability.IsUpdateAvailable, RelativeSource={RelativeSource AncestorType=Window}}" Value="True"/>
+                                            </MultiDataTrigger.Conditions>
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </MultiDataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Ellipse.Style>
+                        </Ellipse>
+                    </Grid>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding Title}"
+                               Margin="10,0,0,0"
+                               VerticalAlignment="Center"
+                               Visibility="{Binding DataContext.IsSidebarExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                </Grid>
+            </Button>
+        </DataTemplate>
+
+        <Style x:Key="NavSectionHeader" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="4,14,0,6"/>
+        </Style>
+
+        <Style x:Key="NavigationPageHostStyle" TargetType="ContentControl">
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          ContentTemplate="{TemplateBinding ContentTemplate}"
+                                          ContentTemplateSelector="{TemplateBinding ContentTemplateSelector}"
+                                          HorizontalAlignment="Stretch"
+                                          VerticalAlignment="Stretch"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <conv:ViewModelTemplateSelector x:Key="ViewModelTemplateSelector">
+            <conv:ViewModelTemplateSelector.DashboardTemplate>
+                <DataTemplate>
+                    <views:DashboardView VerticalAlignment="Stretch"
+                                         HorizontalAlignment="Stretch"
+                                         helpers:NavigationViewportLayout.FillHost="True"/>
+                </DataTemplate>
+            </conv:ViewModelTemplateSelector.DashboardTemplate>
+            <conv:ViewModelTemplateSelector.MonitoredFoldersTemplate>
+                <DataTemplate>
+                    <views:MonitoredFoldersView VerticalAlignment="Stretch"
+                                                HorizontalAlignment="Stretch"
+                                                helpers:NavigationViewportLayout.FillHost="True"/>
+                </DataTemplate>
+            </conv:ViewModelTemplateSelector.MonitoredFoldersTemplate>
+            <conv:ViewModelTemplateSelector.BaselinesTemplate>
+                <DataTemplate>
+                    <views:BaselinesView VerticalAlignment="Stretch"
+                                         HorizontalAlignment="Stretch"
+                                         helpers:NavigationViewportLayout.FillHost="True"/>
+                </DataTemplate>
+            </conv:ViewModelTemplateSelector.BaselinesTemplate>
+            <conv:ViewModelTemplateSelector.ScansTemplate>
+                <DataTemplate>
+                    <views:ScansView VerticalAlignment="Stretch"
+                                     HorizontalAlignment="Stretch"
+                                     helpers:NavigationViewportLayout.FillHost="True"/>
+                </DataTemplate>
+            </conv:ViewModelTemplateSelector.ScansTemplate>
+            <conv:ViewModelTemplateSelector.RestoreTemplate>
+                <DataTemplate>
+                    <views:RestoreView VerticalAlignment="Stretch"
+                                       HorizontalAlignment="Stretch"
+                                       helpers:NavigationViewportLayout.FillHost="True"/>
+                </DataTemplate>
+            </conv:ViewModelTemplateSelector.RestoreTemplate>
+            <conv:ViewModelTemplateSelector.SettingsTemplate>
+                <DataTemplate>
+                    <views:SettingsView VerticalAlignment="Stretch"
+                                        HorizontalAlignment="Stretch"
+                                        helpers:NavigationViewportLayout.FillHost="True"/>
+                </DataTemplate>
+            </conv:ViewModelTemplateSelector.SettingsTemplate>
+            <conv:ViewModelTemplateSelector.HelpTemplate>
+                <DataTemplate>
+                    <views:HelpView VerticalAlignment="Stretch"
+                                    HorizontalAlignment="Stretch"
+                                    helpers:NavigationViewportLayout.FillHost="True"/>
+                </DataTemplate>
+            </conv:ViewModelTemplateSelector.HelpTemplate>
+            <conv:ViewModelTemplateSelector.ReportsTemplate>
+                <DataTemplate>
+                    <views:ReportsView VerticalAlignment="Stretch"
+                                       HorizontalAlignment="Stretch"
+                                       helpers:NavigationViewportLayout.FillHost="True"/>
+                </DataTemplate>
+            </conv:ViewModelTemplateSelector.ReportsTemplate>
+            <conv:ViewModelTemplateSelector.VulnerabilitiesTemplate>
+                <DataTemplate>
+                    <views:VulnerabilitiesView VerticalAlignment="Stretch"
+                                               HorizontalAlignment="Stretch"
+                                               helpers:NavigationViewportLayout.FillHost="True"/>
+                </DataTemplate>
+            </conv:ViewModelTemplateSelector.VulnerabilitiesTemplate>
+            <conv:ViewModelTemplateSelector.AuditLogTemplate>
+                <DataTemplate>
+                    <views:AuditLogView VerticalAlignment="Stretch"
+                                        HorizontalAlignment="Stretch"
+                                        helpers:NavigationViewportLayout.FillHost="True"/>
+                </DataTemplate>
+            </conv:ViewModelTemplateSelector.AuditLogTemplate>
+            <conv:ViewModelTemplateSelector.PlaceholderTemplate>
+                <DataTemplate>
+                    <views:PlaceholderView VerticalAlignment="Stretch"
+                                           HorizontalAlignment="Stretch"
+                                           helpers:NavigationViewportLayout.FillHost="True"/>
+                </DataTemplate>
+            </conv:ViewModelTemplateSelector.PlaceholderTemplate>
+        </conv:ViewModelTemplateSelector>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="{Binding IsSidebarExpanded, Converter={StaticResource NavSidebarWidthConverter}}"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Background="#0F172A" Padding="12,16">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <Grid Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Image Source="pack://application:,,,/Assets/IntegrityGuard-icon-256.png"
+                                   Width="32"
+                                   Height="32"
+                                   Margin="0,0,10,0"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="IntegrityGuard"
+                                           Foreground="#F8FAFC"
+                                           FontSize="18"
+                                           FontWeight="Bold"/>
+                                <TextBlock Text="by YSAAI"
+                                           Foreground="#94A3B8"
+                                           FontSize="11"
+                                           Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <Button Grid.Column="1"
+                                Style="{StaticResource NavSidebarToggleButton}"
+                                Command="{Binding ToggleSidebarCommand}"
+                                Padding="6"
+                                VerticalAlignment="Top"
+                                ToolTipService.Placement="Right"
+                                ToolTipService.HorizontalOffset="8">
+                            <Button.ToolTip>
+                                <ToolTip Style="{StaticResource NavSidebarToolTipStyle}">
+                                    <TextBlock Text="{Binding SidebarToggleToolTip}"
+                                               Foreground="#F1F5F9"
+                                               TextWrapping="Wrap"/>
+                                </ToolTip>
+                            </Button.ToolTip>
+                            <svgc:SvgViewbox Width="16"
+                                             Height="16"
+                                             Stretch="Uniform"
+                                             Source="pack://application:,,,/Assets/00_collapse_menu.svg"/>
+                        </Button>
+                    </Grid>
+
+                    <StackPanel HorizontalAlignment="Center"
+                                Visibility="{Binding IsSidebarExpanded, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}">
+                        <Image Source="pack://application:,,,/Assets/IntegrityGuard-icon-256.png"
+                               Width="36"
+                               Height="36"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <Button Style="{StaticResource NavSidebarToggleButton}"
+                                Command="{Binding ToggleSidebarCommand}"
+                                Padding="4,8"
+                                Margin="0,4,0,0"
+                                HorizontalAlignment="Center"
+                                ToolTipService.Placement="Right"
+                                ToolTipService.HorizontalOffset="8">
+                            <Button.ToolTip>
+                                <ToolTip Style="{StaticResource NavSidebarToolTipStyle}">
+                                    <TextBlock Text="{Binding SidebarToggleToolTip}"
+                                               Foreground="#F1F5F9"
+                                               TextWrapping="Wrap"/>
+                                </ToolTip>
+                            </Button.ToolTip>
+                            <svgc:SvgViewbox Width="16"
+                                             Height="16"
+                                             Stretch="Uniform"
+                                             HorizontalAlignment="Center"
+                                             Source="pack://application:,,,/Assets/00_expand_menu.svg"/>
+                        </Button>
+                    </StackPanel>
+                </StackPanel>
+
+                <Border DockPanel.Dock="Bottom"
+                        BorderBrush="#334155"
+                        BorderThickness="0,1,0,0"
+                        Padding="0,12,0,0"
+                        Margin="0,8,0,0">
+                    <StackPanel>
+                        <ContentControl Content="{Binding AskAiItem}" Margin="0,0,0,2"/>
+                        <ContentControl Content="{Binding HelpItem}" Margin="0,0,0,2"/>
+                        <ContentControl Content="{Binding SettingsItem}"/>
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <ContentControl Content="{Binding DashboardItem}" Margin="0,0,0,4"/>
+
+                        <ItemsControl ItemsSource="{Binding NavigationGroups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:NavigationGroupViewModel}">
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Title}"
+                                                   Style="{StaticResource NavSectionHeader}"
+                                                   Visibility="{Binding DataContext.IsSidebarExpanded, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                                        <ItemsControl ItemsSource="{Binding Items}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- Outer scroll when content exceeds the viewport (e.g. 200% scale); pages fill the viewport when they fit. -->
+        <ScrollViewer Grid.Row="0"
+                      Grid.Column="1"
+                      x:Name="MainPageScroll"
+                      Margin="24"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      VerticalAlignment="Stretch"
+                      HorizontalAlignment="Stretch">
+            <ContentControl x:Name="NavigationHost"
+                            Style="{StaticResource NavigationPageHostStyle}"
+                            VerticalAlignment="Stretch"
+                            HorizontalAlignment="Stretch"
+                            VerticalContentAlignment="Stretch"
+                            HorizontalContentAlignment="Stretch"
+                            ToolTipService.Placement="Custom"
+                            ToolTipService.HorizontalOffset="0"
+                            ToolTipService.VerticalOffset="0"
+                            Content="{Binding CurrentPage}"
+                            ContentTemplateSelector="{StaticResource ViewModelTemplateSelector}"/>
+        </ScrollViewer>
+    </Grid>
+</Window>
+

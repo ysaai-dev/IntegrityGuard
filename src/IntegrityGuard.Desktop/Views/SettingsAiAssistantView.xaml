@@ -1,0 +1,214 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Views.SettingsAiAssistantView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
+             xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+             xmlns:conv="clr-namespace:IntegrityGuard.Desktop.Converters">
+    <UserControl.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <Style x:Key="AiSettingsTab" TargetType="TabItem">
+            <Setter Property="Foreground" Value="#334155"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" TextElement.FontWeight="Bold"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#F1F5F9"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#EFF6FF"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#BFDBFE"/>
+                                <Setter Property="Foreground" Value="#1D4ED8"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#EA7528"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+    <TabControl Background="Transparent" BorderThickness="0" Padding="0" ItemContainerStyle="{StaticResource AiSettingsTab}">
+        <TabControl.Template>
+            <ControlTemplate TargetType="TabControl">
+                <Grid KeyboardNavigation.TabNavigation="Local">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" IsItemsHost="True" KeyboardNavigation.TabIndex="1" HorizontalAlignment="Left"/>
+                    <Grid Grid.Row="1" MinHeight="36" Margin="0,8,0,0">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="48"/><ColumnDefinition Width="82"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Status}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="#475569" FontSize="12"
+                                   AutomationProperties.LiveSetting="Polite" Margin="0,0,12,0"/>
+                        <ProgressBar Grid.Column="1" Width="34" Height="3" IsIndeterminate="True" VerticalAlignment="Center">
+                            <ProgressBar.Style><Style TargetType="ProgressBar"><Setter Property="Opacity" Value="0"/><Style.Triggers><DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="Opacity" Value="1"/></DataTrigger></Style.Triggers></Style></ProgressBar.Style>
+                        </ProgressBar>
+                        <controls:IconTextButton Grid.Column="2" Label="Cancel" IconSvgSource="pack://application:,,,/Assets/cancel_dialog.svg"
+                                                 Command="{Binding CancelCommand}" IsSecondary="True" IsCompact="True" MinHeight="32" LabelFontSize="12" Padding="10,6" Margin="8,0,0,0"
+                                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    </Grid>
+                    <ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="2" Margin="0,10,0,0"
+                                      ContentSource="SelectedContent" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                </Grid>
+            </ControlTemplate>
+        </TabControl.Template>
+        <TabItem Header="Setup" AutomationProperties.Name="Ask yAI setup">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,0,0,16">
+                    <StackPanel>
+                        <TextBlock Text="Set up Deep Analysis" FontSize="20" FontWeight="SemiBold" Foreground="#0F172A"/>
+                        <TextBlock Text="Scanning and built-in Ask yAI help are available now. Deep Analysis and model-generated proposals use a local model."
+                                   TextWrapping="Wrap" Foreground="#475569" Margin="0,6,0,16"/>
+                        <TextBlock Text="{Binding SetupHeading}" FontWeight="SemiBold" FontSize="15" Foreground="#0F172A"/>
+                        <TextBlock Text="{Binding SelectedModelLabel}" TextWrapping="Wrap" Foreground="#475569" Margin="0,6,0,6"
+                                   Visibility="{Binding RuntimeAvailable, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        <WrapPanel Margin="0,8,0,0">
+                            <controls:IconTextButton Label="Check Ollama download" Command="{Binding CheckSetupCommand}"
+                                                     Visibility="{Binding ShowInstallerCheck, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                     IconSvgSource="pack://application:,,,/Assets/check_for_updates_w.svg" IsAccent="True" Margin="0,0,8,8"/>
+                            <controls:IconTextButton Label="Download &amp; install Ollama" Command="{Binding DownloadInstallerCommand}"
+                                                     Visibility="{Binding ShowInstallerDownload, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                     IconSvgSource="pack://application:,,,/Assets/update.svg" IsAccent="True" Margin="0,0,8,8"/>
+                            <controls:IconTextButton Label="Start Ollama" Command="{Binding StartRuntimeCommand}"
+                                                     Visibility="{Binding ShowStartOllama, Converter={StaticResource BoolToVisibilityConverter}}"
+                                                     IconSvgSource="pack://application:,,,/Assets/run_agent.svg" IsAccent="True" Margin="0,0,8,8"/>
+                            <controls:IconTextButton Label="{Binding ModelSetupActionLabel}" Click="OpenModels_Click"
+                                                     IconSvgSource="pack://application:,,,/Assets/update.svg" IsAccent="True" Margin="0,0,8,8"
+                                                     Visibility="{Binding RuntimeAvailable, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        </WrapPanel>
+                        <TextBlock Text="{Binding SetupStatus}" TextWrapping="Wrap" Foreground="#475569"
+                                   AutomationProperties.LiveSetting="Polite" Margin="0,0,0,6"/>
+                        <ProgressBar Value="{Binding DownloadPercent, Mode=OneWay}" Minimum="0" Maximum="100" Height="6" Margin="0,0,0,8"
+                                     Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                        <Expander Header="Setup details" Margin="0,8,0,0">
+                            <StackPanel Margin="0,8,0,0">
+                                <TextBlock Text="{Binding PlatformMessage}" TextWrapping="Wrap" Foreground="#475569"/>
+                                <TextBlock Text="If Ollama asks you to create an account, choose to use it locally. Close its getting-started window and return here. IntegrityGuard checks for Ollama automatically after launching setup."
+                                           TextWrapping="Wrap" Foreground="#475569" Margin="0,6,0,0"/>
+                                <TextBlock Text="IntegrityGuard verifies the official installer checksum. Setup downloads do not send scan records or files. For a custom installation, start Ollama from Windows and select Refresh."
+                                           TextWrapping="Wrap" Foreground="#475569" Margin="0,6,0,8"/>
+                                <controls:IconTextButton Label="View runtime license" Command="{Binding OpenRuntimeLicenseCommand}"
+                                                         IconSvgSource="pack://application:,,,/Assets/license_notices.svg"
+                                                         IsSecondary="True" HorizontalAlignment="Left"/>
+                            </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </TabItem>
+        <TabItem x:Name="ModelsTab" Header="System &amp; models" AutomationProperties.Name="AI system and models">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="0,0,0,16">
+                    
+                    
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,12,0,0">
+                <StackPanel>
+                    <Expander Header="This computer">
+                    <StackPanel>
+                    <TextBlock Text="{Binding HardwareSummary}" Foreground="#475569" TextWrapping="Wrap" FontSize="13" LineHeight="23" Margin="0,10,0,0"/>
+                    <TextBlock Text="GPU compatibility and model performance have not been assessed. CPU-only support and model recommendations need testing; model file size is not its total RAM requirement."
+                               Foreground="#64748B" TextWrapping="Wrap" FontSize="12" Margin="0,12,0,0"/>
+                    </StackPanel>
+                    </Expander>
+                    <TextBlock Text="{Binding HardwareHeadline}" FontSize="12" Foreground="#64748B" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+            <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="18" Margin="0,12,0,0">
+                <StackPanel>
+                    <TextBlock Text="Local runtime &amp; models" FontWeight="SemiBold" FontSize="15" Foreground="#0F172A"/>
+                    <TextBlock Text="{Binding RuntimeVersion, StringFormat='Ollama {0} · local runtime'}" Foreground="#64748B" FontSize="12" Margin="0,6,0,0"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,10,0,7">
+                        <TextBlock Text="{Binding DownloadModelLabel}" FontWeight="SemiBold" Foreground="#0F172A" FontSize="13" VerticalAlignment="Center"/>
+                        <ToggleButton x:Name="DownloadInfoToggle" Width="26" Height="26" Margin="6,0,0,0" Padding="0"
+                                      Cursor="Hand" ToolTip="Model download and update information" AutomationProperties.Name="Model download and update information"
+                                      PreviewKeyDown="DownloadInfo_PreviewKeyDown">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="InfoChrome" Background="Transparent" CornerRadius="13">
+                                        <svgc:SvgViewbox Source="pack://application:,,,/Assets/information.svg" Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="InfoChrome" Property="Background" Value="#EFF6FF"/></Trigger>
+                                        <Trigger Property="IsChecked" Value="True"><Setter TargetName="InfoChrome" Property="Background" Value="#DBEAFE"/></Trigger>
+                                        <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="InfoChrome" Property="Background" Value="#DBEAFE"/></Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+                    </StackPanel>
+                    <Popup PlacementTarget="{Binding ElementName=DownloadInfoToggle}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True"
+                           IsOpen="{Binding IsChecked, ElementName=DownloadInfoToggle, Mode=TwoWay}">
+                        <Border Background="White" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="7" Padding="14" MaxWidth="380"
+                                PreviewKeyDown="DownloadInfo_PreviewKeyDown">
+                            <StackPanel>
+                                <TextBlock Text="Model downloads and updates" FontWeight="SemiBold" Foreground="#0F172A" Margin="0,0,0,7"/>
+                                <TextBlock Text="Download sizes are estimates, not RAM requirements. Progress is per layer. Cancel may retain cached layers for resuming. Free-space checks use the expected model drive; custom Ollama storage settings may differ."
+                                           FontSize="12" Foreground="#475569" TextWrapping="Wrap" LineHeight="20"/>
+                            </StackPanel>
+                        </Border>
+                    </Popup>
+                    <ComboBox ItemsSource="{Binding ModelOptions}" SelectedItem="{Binding SelectedModelOption}" DisplayMemberPath="Label"
+                              FontSize="13" HorizontalAlignment="Left" MinWidth="300"
+                              AutomationProperties.Name="Local AI model">
+                        <ComboBox.Style>
+                            <Style TargetType="ComboBox" BasedOn="{StaticResource ModernComboBox}">
+                                <Style.Triggers><DataTrigger Binding="{Binding IsBusy}" Value="True"><Setter Property="IsEnabled" Value="False"/></DataTrigger></Style.Triggers>
+                            </Style>
+                        </ComboBox.Style>
+                    </ComboBox>
+                    <TextBlock Text="{Binding SelectedModelOption.Details}" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" Margin="0,7,0,10"/>
+                    <WrapPanel>
+                        <controls:IconTextButton Label="{Binding DownloadModelLabel}" Command="{Binding DownloadModelCommand}" IsAccent="{Binding IsDownloadPrimary}"
+                                                 IsSecondary="{Binding IsCandidateInstalled}" IconSvgSource="{Binding DownloadModelIcon}"
+                                                 MinHeight="36" LabelFontSize="12" Padding="12,7" Margin="0,0,10,8"/>
+                        <controls:IconTextButton Label="View model license" Command="{Binding OpenModelLicenseCommand}" IsSecondary="True"
+                                                 IconSvgSource="pack://application:,,,/Assets/license_notices.svg"
+                                                 MinHeight="36" LabelFontSize="12" Padding="12,7" Margin="0,0,0,8"/>
+                    </WrapPanel>
+                    <TextBlock Text="Automatic uses Fast (think:false) when a model is needed. Deep Analysis is manually selected. Boolean Qwen controls are checked against the runtime; a request that returns unexpected thinking is stopped. Model size does not establish compatibility or code-fix quality. No model is switched automatically." Foreground="#475569" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,10"/>
+                    <TextBlock Text="{Binding CompatibilityRecommendation}" Foreground="#475569" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <TextBlock Text="{Binding ModelOperationStatus}" Foreground="#475569" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding ModelDownloadPercent}" Height="6" Margin="0,10,0,0"
+                                 Visibility="{Binding IsModelDownloading, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    <Expander Header="Installed models — choose the model to use below" IsExpanded="True" Margin="0,12,0,0">
+                    <ItemsControl ItemsSource="{Binding Models}" Margin="0,8,0,0">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,8">
+                                    <DockPanel LastChildFill="True">
+                                        <WrapPanel DockPanel.Dock="Right" Margin="12,0,0,0">
+                                        <controls:IconTextButton Label="{Binding UseActionLabel}" IsSecondary="True"
+                                                                 IconSvgSource="pack://application:,,,/Assets/ok.svg"
+                                                                 Command="{Binding DataContext.UseInstalledModelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                 CommandParameter="{Binding Model}" Margin="0,0,8,0" MinHeight="32" LabelFontSize="12" Padding="10,6"/>
+                                        <controls:IconTextButton Label="Remove model" IsSecondary="True"
+                                                                 IconSvgSource="pack://application:,,,/Assets/remove_model.svg"
+                                                                 Command="{Binding DataContext.RemoveInstalledModelCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                                 CommandParameter="{Binding Model}" MinHeight="32" LabelFontSize="12" Padding="10,6"/>
+                                        </WrapPanel>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" Foreground="#0F172A" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding CapabilitySummary}" Foreground="#475569" FontSize="12" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                    <TextBlock Text="{Binding DownloadSize, StringFormat='Model file size: {0}'}" Foreground="#64748B" FontSize="12" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    </Expander>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+        </TabItem>
+    </TabControl>
+</UserControl>

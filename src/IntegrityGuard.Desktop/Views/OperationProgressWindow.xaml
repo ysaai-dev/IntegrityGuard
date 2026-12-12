@@ -1,0 +1,33 @@
+<Window x:Class="IntegrityGuard.Desktop.Views.OperationProgressWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+        Title="Operation Progress"
+        Height="248"
+        Width="480"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F8FAFC">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="TitleText" Grid.Row="0" FontSize="18" FontWeight="SemiBold" Foreground="#0F172A"/>
+        <TextBlock x:Name="CountText" Grid.Row="1" Margin="0,12,0,4" Foreground="#334155"/>
+        <TextBlock x:Name="CurrentFileText" Grid.Row="2" TextWrapping="Wrap" Foreground="#64748B" Margin="0,0,0,8"/>
+        <TextBlock Grid.Row="3" TextWrapping="Wrap" Foreground="#94A3B8" FontSize="11" Margin="0,0,0,12"
+                   Text="The main window is locked until this finishes. Use Cancel to stop the operation."/>
+        <ProgressBar Grid.Row="4" Height="8" IsIndeterminate="True" Margin="0,0,0,16"/>
+        <controls:IconTextButton Grid.Row="5"
+                                 Label="Cancel"
+                                 HorizontalAlignment="Right"
+                                 IsSecondary="True"
+                                 Click="Cancel_Click"/>
+    </Grid>
+</Window>

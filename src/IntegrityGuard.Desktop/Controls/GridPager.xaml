@@ -1,0 +1,78 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Controls.GridPager"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+             xmlns:vm="clr-namespace:IntegrityGuard.Desktop.ViewModels"
+             d:DataContext="{d:DesignInstance vm:GridPaginationViewModel}"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </UserControl.Resources>
+    <Border Visibility="{Binding IsPagerVisible, Converter={StaticResource BoolToVisibilityConverter}, FallbackValue=Collapsed}"
+            Background="#F8FAFC"
+            BorderBrush="#E2E8F0"
+            BorderThickness="1"
+            CornerRadius="6"
+            Padding="10,6">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <TextBlock Text="Rows per page"
+                           Foreground="#64748B"
+                           FontSize="11"
+                           VerticalAlignment="Center"
+                           Margin="0,0,8,0"/>
+                <ComboBox Width="72"
+                          MinHeight="28"
+                          FontSize="11"
+                          ItemsSource="{Binding PageSizeOptions}"
+                          SelectedItem="{Binding PageSize, Mode=TwoWay}"/>
+            </StackPanel>
+            <TextBlock Grid.Column="1"
+                       Text="{Binding RangeDisplay}"
+                       Foreground="#475569"
+                       FontSize="11"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                <controls:IconTextButton Label="First"
+                                         IsSecondary="True"
+                                         IsCompact="True"
+                                         Command="{Binding GoFirstPageCommand}"
+                                         ToolTip="First page"/>
+                <controls:IconTextButton Label="Prev"
+                                         Margin="4,0,0,0"
+                                         IsSecondary="True"
+                                         IsCompact="True"
+                                         Command="{Binding GoPreviousPageCommand}"
+                                         ToolTip="Previous page"/>
+                <TextBlock Margin="10,0"
+                           VerticalAlignment="Center"
+                           FontSize="11"
+                           Foreground="#0F172A">
+                    <Run Text="Page"/>
+                    <Run Text="{Binding PageNumberDisplay, Mode=OneWay}"/>
+                    <Run Text="of"/>
+                    <Run Text="{Binding TotalPages, Mode=OneWay}"/>
+                </TextBlock>
+                <controls:IconTextButton Label="Next"
+                                         IsSecondary="True"
+                                         IsCompact="True"
+                                         Command="{Binding GoNextPageCommand}"
+                                         ToolTip="Next page"/>
+                <controls:IconTextButton Label="Last"
+                                         Margin="4,0,0,0"
+                                         IsSecondary="True"
+                                         IsCompact="True"
+                                         Command="{Binding GoLastPageCommand}"
+                                         ToolTip="Last page"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

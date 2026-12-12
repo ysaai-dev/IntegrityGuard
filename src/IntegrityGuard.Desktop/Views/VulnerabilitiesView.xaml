@@ -1,0 +1,1089 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Views.VulnerabilitiesView"
+             VerticalAlignment="Stretch"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+
+             xmlns:conv="clr-namespace:IntegrityGuard.Desktop.Converters"
+
+             xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+             xmlns:domain="clr-namespace:IntegrityGuard.Domain.Enums;assembly=IntegrityGuard.Domain"
+             xmlns:svgc="http://sharpvectors.codeplex.com/svgc/">
+
+    <UserControl.Resources>
+
+        <conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+        <conv:BoolToGridLengthConverter x:Key="BoolToGridLengthConverter"/>
+        <Style x:Key="ColumnPickerRowCheckBox" TargetType="CheckBox">
+            <Setter Property="FontFamily" Value="{StaticResource AppFont}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#334155"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Padding" Value="8,6"/>
+            <Setter Property="Margin" Value="0,0,0,2"/>
+            <Setter Property="HorizontalAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <Border x:Name="Row"
+                                Background="Transparent"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="Box"
+                                        Width="16"
+                                        Height="16"
+                                        CornerRadius="4"
+                                        BorderBrush="#94A3B8"
+                                        BorderThickness="1.5"
+                                        Background="#FFFFFF"
+                                        VerticalAlignment="Center">
+                                    <TextBlock x:Name="CheckMark"
+                                               Text="&#xE73E;"
+                                               FontFamily="Segoe MDL2 Assets"
+                                               FontSize="9"
+                                               FontWeight="Bold"
+                                               Foreground="#FFFFFF"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"
+                                               Visibility="Collapsed"/>
+                                </Border>
+                                <ContentPresenter Grid.Column="1"
+                                                  Margin="10,0,0,0"
+                                                  VerticalAlignment="Center"
+                                                  RecognizesAccessKey="True"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="#2563EB"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="#1D4ED8"/>
+                                <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
+                                <Setter Property="Foreground" Value="#0F172A"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsMouseOver" Value="True"/>
+                                    <Condition Property="IsEnabled" Value="True"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Row" Property="Background" Value="#F8FAFC"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="FindingCellText" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+
+        <Style x:Key="FindingGridEllipsisText" TargetType="TextBlock" BasedOn="{StaticResource FindingCellText}">
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="TextWrapping" Value="NoWrap"/>
+        </Style>
+
+        <Style x:Key="FindingGridTitleCell" TargetType="TextBlock" BasedOn="{StaticResource FindingGridEllipsisText}">
+            <Setter Property="ToolTip" Value="{Binding Title}"/>
+        </Style>
+
+        <Style x:Key="FindingGridLocationCell" TargetType="TextBlock" BasedOn="{StaticResource FindingGridEllipsisText}">
+            <Setter Property="ToolTip" Value="{Binding LocationDisplay}"/>
+        </Style>
+
+        <Style x:Key="FindingGridRuleCell" TargetType="TextBlock" BasedOn="{StaticResource FindingGridEllipsisText}">
+            <Setter Property="ToolTip" Value="{Binding RuleId}"/>
+        </Style>
+
+        <Style x:Key="FindingGridHowToFixCell" TargetType="TextBlock" BasedOn="{StaticResource FindingGridEllipsisText}">
+            <Setter Property="ToolTip" Value="{Binding HowToFixDisplay}"/>
+        </Style>
+
+        <Style x:Key="FindingGridCorrelationCell" TargetType="TextBlock" BasedOn="{StaticResource FindingGridEllipsisText}">
+            <Setter Property="ToolTip" Value="{Binding CorrelationDisplay}"/>
+        </Style>
+
+        <Style x:Key="FindingGridCvePackageCell" TargetType="TextBlock" BasedOn="{StaticResource FindingGridEllipsisText}">
+            <Setter Property="ToolTip" Value="{Binding CvePackageDisplay}"/>
+        </Style>
+
+        <Style x:Key="FindingGridTargetCell" TargetType="TextBlock" BasedOn="{StaticResource FindingGridEllipsisText}">
+            <Setter Property="ToolTip" Value="{Binding TargetName}"/>
+        </Style>
+
+        <Style x:Key="FindingGridScannerCell" TargetType="TextBlock" BasedOn="{StaticResource FindingGridEllipsisText}">
+            <Setter Property="ToolTip" Value="{Binding Scanner}"/>
+        </Style>
+
+        <Style x:Key="VulnerabilityFindingHeaderGrip" TargetType="Thumb">
+            <Setter Property="Width" Value="6"/>
+            <Setter Property="Cursor" Value="SizeWE"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="Transparent"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="VulnerabilityFindingColumnHeaderStyle"
+               TargetType="DataGridColumnHeader"
+               BasedOn="{StaticResource AppDataGridColumnHeader}">
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="Padding" Value="12,8"/>
+            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="DataGridColumnHeader">
+                        <Grid>
+                            <Border x:Name="HeaderBorder" Background="{TemplateBinding Background}"
+                                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                                    Padding="{TemplateBinding Padding}">
+                                <DockPanel>
+                                    <Path x:Name="SortArrow" DockPanel.Dock="Right" VerticalAlignment="Center"
+                                          Visibility="Collapsed" Width="10" Height="7" Margin="5,0,0,0"
+                                          Fill="#2563EB" Stretch="Fill" IsHitTestVisible="False"/>
+                                    <ContentPresenter VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+                                </DockPanel>
+                            </Border>
+                            <Thumb x:Name="PART_LeftHeaderGripper" HorizontalAlignment="Left" Style="{StaticResource VulnerabilityFindingHeaderGrip}"/>
+                            <Thumb x:Name="PART_RightHeaderGripper" HorizontalAlignment="Right" Style="{StaticResource VulnerabilityFindingHeaderGrip}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="HeaderBorder" Property="Background" Value="#F1F5F9"/>
+                            </Trigger>
+                            <Trigger Property="SortDirection" Value="Ascending">
+                                <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="SortArrow" Property="Data" Value="M 0,7 L 5,0 L 10,7 Z"/>
+                                <Setter Property="AutomationProperties.HelpText" Value="Sorted ascending"/>
+                            </Trigger>
+                            <Trigger Property="SortDirection" Value="Descending">
+                                <Setter TargetName="SortArrow" Property="Visibility" Value="Visible"/>
+                                <Setter TargetName="SortArrow" Property="Data" Value="M 0,0 L 5,7 L 10,0 Z"/>
+                                <Setter Property="AutomationProperties.HelpText" Value="Sorted descending"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="VulnerabilityFindingCellStyle" TargetType="DataGridCell" BasedOn="{StaticResource AppDataGridCell}">
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FocusVisualStyle">
+                <Setter.Value>
+                    <Style>
+                        <Setter Property="Control.Template">
+                            <Setter.Value>
+                                <ControlTemplate>
+                                    <Rectangle Margin="1" Stroke="#2563EB" StrokeThickness="1" SnapsToDevicePixels="True"/>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#EAF2FF"/>
+                    <Setter Property="Foreground" Value="#0F172A"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="VulnerabilityFindingRowStyle" TargetType="DataGridRow">
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Height" Value="34"/>
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Style.Triggers>
+                <MultiTrigger>
+                    <MultiTrigger.Conditions>
+                        <Condition Property="IsMouseOver" Value="True"/>
+                        <Condition Property="IsSelected" Value="False"/>
+                    </MultiTrigger.Conditions>
+                    <Setter Property="Background" Value="#F1F6FD"/>
+                </MultiTrigger>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="#EAF2FF"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="CompactToolbarLabel" TargetType="TextBlock">
+
+            <Setter Property="Foreground" Value="#64748B"/>
+
+            <Setter Property="FontSize" Value="13"/>
+
+            <Setter Property="VerticalAlignment" Value="Center"/>
+
+            <Setter Property="Margin" Value="0,0,8,0"/>
+
+        </Style>
+
+        <Style x:Key="ConfigPanelSectionLabel" TargetType="TextBlock" BasedOn="{StaticResource CompactToolbarLabel}">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+
+        <Style x:Key="ConfigPanelDivider" TargetType="Border">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Background" Value="#E2E8F0"/>
+            <Setter Property="Margin" Value="0,6"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+        </Style>
+
+        <Style x:Key="SummaryMetricColumn" TargetType="StackPanel">
+            <Setter Property="Orientation" Value="Vertical"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="MinWidth" Value="72"/>
+            <Setter Property="Margin" Value="4,0"/>
+        </Style>
+
+        <Style x:Key="SummaryMetricValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="19"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="LineHeight" Value="22"/>
+        </Style>
+
+        <Style x:Key="SummaryMetricLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="#64748B"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+
+        <Style x:Key="SummaryVerticalDivider" TargetType="Border">
+            <Setter Property="Width" Value="1"/>
+            <Setter Property="Margin" Value="12,4"/>
+            <Setter Property="Background" Value="#CBD5E1"/>
+            <Setter Property="VerticalAlignment" Value="Stretch"/>
+            <Setter Property="Opacity" Value="0.85"/>
+        </Style>
+
+        <Style x:Key="SummarySeverityMetricButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Chrome"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#EEF2F7"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Chrome" Property="Background" Value="#E2E8F0"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Cursor" Value="Arrow"/>
+                                <Setter TargetName="Chrome" Property="Opacity" Value="0.65"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="VulnerabilityPageTab" TargetType="TabItem">
+            <Setter Property="Foreground" Value="#334155"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                        <Border x:Name="TabBorder" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True" TextElement.FontWeight="Bold"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#F1F5F9"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#EFF6FF"/>
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#BFDBFE"/>
+                                <Setter Property="Foreground" Value="#1D4ED8"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="TabBorder" Property="BorderBrush" Value="#EA7528"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="0,0,16,16"
+          DataContext="{Binding}"
+          VerticalAlignment="Stretch">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*" MinHeight="280"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0">
+        <controls:BaselineReviewNotice ReviewCommand="{Binding ReviewFixedFolderCommand}" ReviewLabel="Review file changes"
+                                       Margin="0,0,0,10" Visibility="{Binding ShowBaselineReviewReminder, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+        <Grid Margin="0,0,0,12"
+              Visibility="{Binding IsFindingsTableExpanded, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Border Width="36" Height="36" CornerRadius="18" Background="#EFF6FF" Margin="0,0,12,0">
+                    <svgc:SvgViewbox Width="20" Height="20" Stretch="Uniform"
+                                     Source="pack://application:,,,/Assets/vulnerabilities.svg"/>
+                </Border>
+                <TextBlock Text="Vulnerabilities" FontSize="22" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center"
+                           ToolTip="The grid shows findings already stored for the selected scan. Scanner checkboxes on Scan a folder now only control the next scan — they do not hide old rows. Use the Severity and Scanner column filters to narrow the table."/>
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                <controls:IconTextButton IconSvgSource="pack://application:,,,/Assets/export_pdf.svg"
+                                         Label="Export PDF" IsSecondary="True"
+                                         ToolTip="Save the rows currently shown in the grid (table + column filters) as PDF"
+                                         Command="{Binding ExportFindingsPdfCommand}"/>
+                <controls:IconTextButton IconSvgSource="pack://application:,,,/Assets/export_excel.svg"
+                                         Label="Export Excel" Margin="8,0,0,0" IsSecondary="True"
+                                         ToolTip="Save as CSV — opens in Microsoft Excel with columns for each field"
+                                         Command="{Binding ExportFindingsCsvCommand}"/>
+                <controls:IconTextButton IconSvgSource="pack://application:,,,/Assets/refresh.svg"
+                                         Label="Refresh"
+                                         Margin="8,0,0,0"
+                                         IsSecondary="True"
+                                         Command="{Binding RefreshCommand}"/>
+            </StackPanel>
+        </Grid>
+
+
+
+        <Border Background="#FFF7ED" BorderBrush="#FDBA74" BorderThickness="1" CornerRadius="8"
+
+                Padding="10,8" Margin="0,0,0,6">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding HasFindings}" Value="False"/>
+                                <Condition Binding="{Binding HasSelectedScanResult}" Value="False"/>
+                                    <Condition Binding="{Binding IsBrowsingFindings}" Value="True"/>
+                                <Condition Binding="{Binding IsFindingsTableExpanded}" Value="False"/>
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+
+            <StackPanel>
+                <TextBlock TextWrapping="Wrap" Foreground="#9A3412" FontSize="12"
+                           Text="No findings in this view. Select a saved scan below or scan a folder’s current files."/>
+                <controls:IconTextButton Label="Scan a folder now" IsSecondary="True" HorizontalAlignment="Left" Margin="0,8,0,0"
+                                         Command="{Binding OpenScanFolderNowCommand}"
+                                         ToolTip="Opens Scan a folder now so you can check current files for vulnerabilities."/>
+            </StackPanel>
+
+        </Border>
+
+
+
+        <TabControl SelectedIndex="{Binding SelectedVulnerabilityTab, Mode=TwoWay}"
+                    Margin="0,0,0,12" BorderThickness="0" Background="Transparent" Padding="0" ItemContainerStyle="{StaticResource VulnerabilityPageTab}"
+                    Visibility="{Binding IsFindingsTableExpanded, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}">
+            <TabControl.Template><ControlTemplate TargetType="TabControl"><Grid KeyboardNavigation.TabNavigation="Local"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions><StackPanel Orientation="Horizontal" IsItemsHost="True" HorizontalAlignment="Left"/><ContentPresenter x:Name="PART_SelectedContentHost" Grid.Row="1" ContentSource="SelectedContent"/></Grid></ControlTemplate></TabControl.Template><TabItem Header="Browse saved findings"/>
+            <TabItem Header="Scan a folder now"/>
+        </TabControl>
+
+        <Border Margin="0,0,0,8" Padding="14,12" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8"
+                >
+            <Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="{Binding IsBrowsingFindings, Converter={StaticResource BoolToVisibilityConverter}}"/><Style.Triggers><DataTrigger Binding="{Binding IsFindingsTableExpanded}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
+            <StackPanel>
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <TextBlock Text="Show saved findings from:" Style="{StaticResource CompactToolbarLabel}"/>
+                    <ComboBox Grid.Column="1" Style="{StaticResource ToolbarComboBox}" ItemsSource="{Binding ScanFilters}" SelectedItem="{Binding SelectedScanFilter}" DisplayMemberPath="Display"/>
+                    <Button Grid.Column="2" Width="24" Height="24" Margin="6,0,0,0" Style="{StaticResource InformationIconButton}" Click="SavedResultsInfo_Click" AutomationProperties.Name="About saved findings"><svgc:SvgViewbox Source="pack://application:,,,/Assets/information.svg" Width="16" Height="16"/></Button>
+                </Grid>
+                <TextBlock Text="Viewing saved findings only. Choosing a view does not start a scan." Foreground="#64748B" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
+
+            </StackPanel>
+        </Border>
+
+        <Border Margin="0,0,0,8" Padding="16" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8"
+                Visibility="{Binding IsScanningFolder, Converter={StaticResource BoolToVisibilityConverter}}">
+            <StackPanel>
+                <TextBlock Text="Scan a folder’s current files" FontWeight="SemiBold" FontSize="14"/>
+                <TextBlock Text="Folder to scan" Style="{StaticResource CompactToolbarLabel}" Margin="0,12,0,5"/>
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <ComboBox Style="{StaticResource ToolbarComboBox}" ItemsSource="{Binding ScanFolders}" SelectedItem="{Binding SelectedScanFolder}" TextSearch.TextPath="Name" ToolTip="{Binding SelectedScanFolder.Name}" IsEnabled="{Binding CanChangeScanSelection}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Name}"/>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <controls:IconTextButton Grid.Column="1" Margin="12,0,0,0" Label="Scan folder" IconSvgSource="pack://application:,,,/Assets/run_scanners.svg" Command="{Binding ReRunSecurityScanCommand}"/>
+                </Grid>
+                <TextBlock Text="{Binding ScanFolderPath}" Foreground="#64748B" FontSize="12" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                <WrapPanel Margin="0,10,0,6">
+                    <TextBlock Text="Security scanners" Style="{StaticResource CompactToolbarLabel}" Margin="0,0,10,0"/>
+                    <controls:IconTextButton Label="Set up scanners" Command="{Binding OpenScannerSettingsCommand}"
+                                             IsSecondary="True" IsCompact="True" ToolTip="Open Settings → Security to install and manage scanners."/>
+                </WrapPanel>
+                <ItemsControl ItemsSource="{Binding RerunScannerOptions}" IsEnabled="{Binding CanChangeScanSelection}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Style="{StaticResource ModernChipCheckBox}" Content="{Binding ScannerLabel}"
+                                      IsChecked="{Binding IsSelected, Mode=TwoWay}" IsEnabled="{Binding IsEnabled}"
+                                      ToolTip="{Binding ScannerToolTip}" ToolTipService.ShowOnDisabled="True" Margin="0,0,8,6"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="Scans this folder's current files for vulnerabilities. No baseline or previous scan is required. Does not create a trusted baseline or run file integrity monitoring." Foreground="#64748B" FontSize="12" Margin="0,5,0,0" TextWrapping="Wrap"/>
+                <TextBlock Text="Each scan creates a new dated result for the selected scanners. Previous results remain unchanged." Foreground="#64748B" FontSize="12" Margin="0,14,0,0" TextWrapping="Wrap"/>
+                <TextBlock Text="Next step: add or enable a folder in Monitored Folders, then return here and choose scanners. A baseline is not required for a vulnerability scan." Foreground="#64748B" FontSize="12" Margin="0,12,0,0" TextWrapping="Wrap">
+                    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding ScanFolders.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                </TextBlock>
+                <ProgressBar Height="4" Margin="0,14,0,0" IsIndeterminate="True" Visibility="{Binding IsFolderScanRunning, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                <TextBlock Text="{Binding LastScanOutcome}" Foreground="#475569" FontSize="12" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                <controls:IconTextButton Label="View results" IsSecondary="True" HorizontalAlignment="Left" Margin="0,8,0,0" Command="{Binding ViewLastScanResultsCommand}" Visibility="{Binding HasCompletedSecurityScan, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            </StackPanel>
+        </Border>
+
+        <Border Margin="0,0,0,8" Padding="12,8" Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8"
+                Visibility="{Binding ShowResultNextSteps, Converter={StaticResource BoolToVisibilityConverter}}">
+            <StackPanel>
+                <TextBlock Text="{Binding ResultNextStepsTitle}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="#0F172A"/>
+                <TextBlock Text="{Binding ResultFolderPath}" Margin="0,2,0,0" TextWrapping="Wrap" Foreground="#475569"/>
+                <TextBlock Text="{Binding ResultCoverageSummary}" Margin="0,2,0,0" TextWrapping="Wrap" Foreground="#334155"
+                           ToolTip="{Binding ResultNextStepsDescription}" AutomationProperties.HelpText="{Binding ResultNextStepsDescription}"/>
+                <WrapPanel Margin="0,6,0,0">
+                    <controls:IconTextButton Label="Review findings" Command="{Binding ReviewResultFindingsCommand}" IsSecondary="True" IsCompact="True" Margin="0,0,8,4"
+                        Visibility="{Binding SelectedScanHasFindings, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    <controls:IconTextButton Label="Scan again" Command="{Binding ScanResultFolderAgainCommand}" IsSecondary="True" IsCompact="True" Margin="0,0,8,4"
+                        ToolTip="Choose scanners and confirm a new scan of this folder's current files."/>
+                    <controls:IconTextButton Label="Review and create baseline" Command="{Binding CreateBaselineFromResultsCommand}" IsCompact="True" Margin="0,0,8,4"
+                        ToolTip="Review the current files before creating a trusted snapshot for future integrity scans."/>
+                    <controls:IconTextButton Label="Open in Monitored Folders" Command="{Binding OpenResultFolderInMonitoringCommand}" IsSecondary="True" IsCompact="True" Margin="0,0,0,4"/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Margin="0,0,0,8"
+                Padding="14,12"
+                Background="#FFFFFF"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1"
+                CornerRadius="8">
+            <Border.Style>
+                <Style TargetType="Border">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                    <Style.Triggers>
+                        <MultiDataTrigger>
+                            <MultiDataTrigger.Conditions>
+                                <Condition Binding="{Binding ShowFindingsSummary}" Value="True"/>
+                                <Condition Binding="{Binding IsBrowsingFindings}" Value="True"/>
+                                <Condition Binding="{Binding IsFindingsTableExpanded}" Value="False"/>
+                            </MultiDataTrigger.Conditions>
+                            <Setter Property="Visibility" Value="Visible"/>
+                        </MultiDataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Border.Style>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Grid Grid.Row="0" Margin="0,0,0,4">
+                    <TextBlock Text="Vulnerability Summary"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="#0F172A"
+                               VerticalAlignment="Center"
+                               ToolTip="Counts reflect findings for the selected scan scope. Severity totals include all distinct issues in that scope."/>
+                    <TextBlock Text="{Binding SummaryScopeDisplay}"
+                               FontSize="11"
+                               Foreground="#64748B"
+                               HorizontalAlignment="Right"
+                               VerticalAlignment="Center"/>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="0,2,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Style="{StaticResource SummaryMetricColumn}">
+                        <TextBlock Text="{Binding SummaryDistinctFindingsCount}" Style="{StaticResource SummaryMetricValue}"/>
+                        <TextBlock Text="Distinct Issues" Style="{StaticResource SummaryMetricLabel}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Style="{StaticResource SummaryMetricColumn}">
+                        <TextBlock Text="{Binding SummaryLatestScanFindingsCount}" Style="{StaticResource SummaryMetricValue}"/>
+                        <TextBlock Text="{Binding SummaryLatestScanMetricLabel}" Style="{StaticResource SummaryMetricLabel}"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Style="{StaticResource SummaryMetricColumn}">
+                        <TextBlock Text="{Binding SummaryScannersSelectedCount}" Style="{StaticResource SummaryMetricValue}"/>
+                        <TextBlock Text="Scanners" Style="{StaticResource SummaryMetricLabel}"/>
+                    </StackPanel>
+
+                    <Border Grid.Column="3" Style="{StaticResource SummaryVerticalDivider}"/>
+
+                    <Button Grid.Column="4"
+                            Command="{Binding ToggleSeveritySummaryFilterCommand}"
+                            CommandParameter="{x:Static domain:Severity.Critical}"
+                            ToolTip="Filter table to Critical severity (click again to clear)">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SummarySeverityMetricButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSummaryCriticalFilterActive}" Value="True">
+                                        <Setter Property="Background" Value="#F1F5F9"/>
+                                        <Setter Property="BorderBrush" Value="#DC3545"/>
+                                        <Setter Property="BorderThickness" Value="0,0,0,2"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Style="{StaticResource SummaryMetricColumn}">
+                            <TextBlock Text="{Binding SummaryCriticalCount}" Style="{StaticResource SummaryMetricValue}" Foreground="#DC3545"/>
+                            <TextBlock Text="Critical" Style="{StaticResource SummaryMetricLabel}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="5"
+                            Command="{Binding ToggleSeveritySummaryFilterCommand}"
+                            CommandParameter="{x:Static domain:Severity.High}"
+                            ToolTip="Filter table to High severity (click again to clear)">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SummarySeverityMetricButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSummaryHighFilterActive}" Value="True">
+                                        <Setter Property="Background" Value="#F1F5F9"/>
+                                        <Setter Property="BorderBrush" Value="#EA7528"/>
+                                        <Setter Property="BorderThickness" Value="0,0,0,2"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Style="{StaticResource SummaryMetricColumn}">
+                            <TextBlock Text="{Binding SummaryHighCount}" Style="{StaticResource SummaryMetricValue}" Foreground="#EA7528"/>
+                            <TextBlock Text="High" Style="{StaticResource SummaryMetricLabel}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="6"
+                            Command="{Binding ToggleSeveritySummaryFilterCommand}"
+                            CommandParameter="{x:Static domain:Severity.Medium}"
+                            ToolTip="Filter table to Medium severity (click again to clear)">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SummarySeverityMetricButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSummaryMediumFilterActive}" Value="True">
+                                        <Setter Property="Background" Value="#F1F5F9"/>
+                                        <Setter Property="BorderBrush" Value="#B98617"/>
+                                        <Setter Property="BorderThickness" Value="0,0,0,2"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Style="{StaticResource SummaryMetricColumn}">
+                            <TextBlock Text="{Binding SummaryMediumCount}" Style="{StaticResource SummaryMetricValue}" Foreground="#B98617"/>
+                            <TextBlock Text="Medium" Style="{StaticResource SummaryMetricLabel}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button Grid.Column="7"
+                            Command="{Binding ToggleSeveritySummaryFilterCommand}"
+                            CommandParameter="{x:Static domain:Severity.Low}"
+                            ToolTip="Filter table to Low severity (click again to clear)">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource SummarySeverityMetricButton}">
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsSummaryLowFilterActive}" Value="True">
+                                        <Setter Property="Background" Value="#F1F5F9"/>
+                                        <Setter Property="BorderBrush" Value="#2563EB"/>
+                                        <Setter Property="BorderThickness" Value="0,0,0,2"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Style="{StaticResource SummaryMetricColumn}">
+                            <TextBlock Text="{Binding SummaryLowCount}" Style="{StaticResource SummaryMetricValue}" Foreground="#2563EB"/>
+                            <TextBlock Text="Low" Style="{StaticResource SummaryMetricLabel}"/>
+                        </StackPanel>
+                    </Button>
+                </Grid>
+
+                <StackPanel Grid.Row="2" Margin="0,4,0,0">
+                    <TextBlock FontSize="10"
+                               Foreground="#64748B"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding SummaryShowMergedNote, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Run Text="Scan history combines saved findings; older issues may be absent from the latest scan."/>
+                    </TextBlock>
+                    <TextBlock Text="{Binding SummaryFilterNote}"
+                               FontSize="10"
+                               Foreground="#475569"
+                               Margin="0,2,0,0"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding SummaryFilterNote, Converter={StaticResource StringNotNullOrEmptyToVisibilityConverter}}"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        </StackPanel>
+
+        <Grid Grid.Row="1" MinHeight="280" Visibility="{Binding IsBrowsingFindings, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Margin="0,0,0,8">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+
+                <WrapPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="Vulnerability Findings" FontSize="14" FontWeight="SemiBold" Foreground="#0F172A" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                    <controls:IconTextButton Label="{Binding SelectedFixActionLabel}" IconSvgSource="{Binding SelectedFixActionIcon}"
+                                             IsAccent="True" IsCompact="True" Margin="0,0,6,0" Command="{Binding AskSelectedFindingCommand}"
+                                             ToolTip="Review the available automatic fix, or ask yAI to suggest a fix when no automatic fix is available. Likely malicious files are offered quarantine or revert instead of a code fix. Changes require confirmation."/>
+                    <controls:IconTextButton Label="Explain with yAI" IsSecondary="True" IsCompact="True" Margin="0,0,6,0"
+                                             Command="{Binding ExplainSelectedFindingCommand}"
+                                             ToolTip="Open Ask yAI with the selected scanner finding for review."/>
+                    <controls:IconTextButton IconSvgSource="pack://application:,,,/Assets/details.svg"
+                                         Label="Details" IsSecondary="True" IsCompact="True"
+                                         ToolTip="Open finding details in a separate window (non-modal — open several at once). Double-click a row for the same action." Command="{Binding ViewFindingDetailsCommand}"/>
+                    <controls:IconTextButton IconSvgSource="pack://application:,,,/Assets/open_in_explorer.svg"
+                                         Label="Reveal in Explorer"
+                                         Margin="6,0,0,0"
+                                         IsSecondary="True" IsCompact="True"
+                                         ToolTip="Reveal the selected finding's file in Explorer"
+                                         Command="{Binding RevealSelectedInExplorerCommand}"/>
+                    <controls:IconTextButton Label="Manual review" IconSvgSource="pack://application:,,,/Assets/edit.svg" IsSecondary="True" IsCompact="True" Margin="6,0,0,0" Command="{Binding ReviewFindingCommand}" ToolTip="Record an Open, Accepted risk or False positive decision with a reason. This does not edit code, verify a fix or change the baseline."/>
+                    <controls:IconTextButton Label="Verify fix" IconSvgSource="pack://application:,,,/Assets/run_scanners.svg" IsSecondary="True" IsCompact="True" Margin="6,0,0,0" Command="{Binding VerifyManualFixCommand}" ToolTip="After editing files manually, rerun only this finding's scanner. A failed or skipped scan cannot confirm a fix."/>
+                    <controls:IconTextButton 
+                                     IconSvgSource="pack://application:,,,/Assets/fix_history.svg"
+                                     Label="Fix history" Margin="6,0,0,0"
+                                     IsSecondary="True" IsCompact="True"
+                                     
+                                     Command="{Binding ViewFixHistoryCommand}"/>
+                </WrapPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="12,0,0,0">
+                    <controls:IconTextButton IconSvgSource="{Binding FindingsExpandIconSource}"
+                                             Label="{Binding FindingsExpandButtonLabel}"
+                                             IsSecondary="True"
+                                             IsCompact="True"
+                                             Margin="0,0,8,0"
+                                             ToolTip="{Binding FindingsExpandButtonTooltip}"
+                                             Command="{Binding ToggleFindingsTableExpandedCommand}"/>
+                    <controls:ToolbarMenuButton Label="Columns"
+                                                IconSvgSource="pack://application:,,,/Assets/columns.svg"
+                                                IsSecondary="True"
+                                                DropdownMinWidth="268"
+                                                ToolTip="Choose visible table columns (saved automatically)">
+                        <controls:ToolbarMenuButton.DropdownContent>
+                            <StackPanel>
+                                <Border Background="#F8FAFC"
+                                        BorderBrush="#E2E8F0"
+                                        BorderThickness="1"
+                                        CornerRadius="6"
+                                        Padding="10,8"
+                                        Margin="0,0,0,8">
+                                    <StackPanel>
+                                        <TextBlock Text="Table columns"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#0F172A"/>
+                                        <TextBlock Text="Toggle columns on or off. Changes apply immediately and are remembered."
+                                                   FontSize="11"
+                                                   Foreground="#64748B"
+                                                   TextWrapping="Wrap"
+                                                   Margin="0,4,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="MAIN" FontSize="10" FontWeight="SemiBold" Foreground="#94A3B8" Margin="4,0,0,4"/>
+                                <CheckBox Style="{StaticResource ColumnPickerRowCheckBox}" Content="Finding"
+                                          IsChecked="{Binding ShowFindingColumnPreference, Mode=TwoWay}"/>
+                                <CheckBox Style="{StaticResource ColumnPickerRowCheckBox}" Content="Rule / CVE"
+                                          IsChecked="{Binding ShowRuleColumnPreference, Mode=TwoWay}"/>
+                                <CheckBox Style="{StaticResource ColumnPickerRowCheckBox}" Content="Findings as of"
+                                          IsChecked="{Binding ShowFindingsAsOfColumnPreference, Mode=TwoWay}"/>
+                                <CheckBox Style="{StaticResource ColumnPickerRowCheckBox}" Content="Package / CVE"
+                                          IsChecked="{Binding ShowPackageCveColumnPreference, Mode=TwoWay}"/>
+                                <CheckBox Style="{StaticResource ColumnPickerRowCheckBox}" Content="Review status" IsChecked="{Binding ShowReviewColumnPreference, Mode=TwoWay}"/>
+                                <CheckBox Style="{StaticResource ColumnPickerRowCheckBox}" Content="Auto fix"
+                                          IsChecked="{Binding ShowAutoFixColumnPreference, Mode=TwoWay}"/>
+                                <Border Height="1" Background="#E2E8F0" Margin="0,6,0,8"/>
+                                <TextBlock Text="OPTIONAL" FontSize="10" FontWeight="SemiBold" Foreground="#94A3B8" Margin="4,0,0,4"/>
+                                <CheckBox Style="{StaticResource ColumnPickerRowCheckBox}" Content="Target"
+                                          IsChecked="{Binding ShowTargetColumnPreference, Mode=TwoWay}"
+                                          ToolTip="Hidden by default. Enable when you need the monitored folder name per row."/>
+                                <CheckBox Style="{StaticResource ColumnPickerRowCheckBox}" Content="Location"
+                                          IsChecked="{Binding ShowLocationColumnPreference, Mode=TwoWay}"/>
+                                <CheckBox Style="{StaticResource ColumnPickerRowCheckBox}" Content="File change"
+                                          IsChecked="{Binding ShowFileChangeColumnPreference, Mode=TwoWay}"/>
+                                <CheckBox Style="{StaticResource ColumnPickerRowCheckBox}" Content="How to fix"
+                                          IsChecked="{Binding ShowHowToFixColumnPreference, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </controls:ToolbarMenuButton.DropdownContent>
+                    </controls:ToolbarMenuButton>
+                    <TextBlock Margin="12,0,0,0"
+                               VerticalAlignment="Center"
+                               FontSize="12"
+                               Foreground="#64748B">
+                        <Run Text="{Binding Findings.Count, Mode=OneWay}"/>
+                        <Run Text=" findings"/>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+
+            <Border Grid.Row="1"
+                    Margin="0,0,0,8"
+                    Padding="10,8"
+                    Background="#F8FAFC"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="1"
+                    CornerRadius="8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="220"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0"
+                             Style="{StaticResource ToolbarTextBox}"
+                             MinHeight="32"
+                             MaxHeight="32"
+                             Padding="10,4"
+                             FontSize="12"
+                             VerticalContentAlignment="Center"
+                             Text="{Binding FindingSearchText, UpdateSourceTrigger=PropertyChanged}"
+                             ToolTip="Search rule, CVE, finding title, file path, package, or scanner"/>
+                    <TextBlock Grid.Column="0"
+                               IsHitTestVisible="False"
+                               Text="Search CVE, rule, title, file path…"
+                               Foreground="#94A3B8"
+                               FontSize="12"
+                               Margin="12,0,0,0"
+                               VerticalAlignment="Center"
+                               Visibility="{Binding FindingSearchText, Converter={StaticResource StringNotNullOrEmptyToVisibilityConverter}, ConverterParameter=Invert}"/>
+                    <ComboBox Grid.Column="1"
+                              Style="{StaticResource ToolbarComboBox}"
+                              MinWidth="148"
+                              MinHeight="32"
+                              MaxHeight="32"
+                              Margin="8,0,0,0"
+                              FontSize="12"
+                              ItemsSource="{Binding SeverityFilters}"
+                              SelectedItem="{Binding SelectedSeverityFilter}"
+                              DisplayMemberPath="Display"
+                              ToolTip="Filter by severity"/>
+                    <ComboBox Grid.Column="2"
+                              Style="{StaticResource ToolbarComboBox}"
+                              MinWidth="148"
+                              MinHeight="32"
+                              MaxHeight="32"
+                              Margin="8,0,0,0"
+                              FontSize="12"
+                              ItemsSource="{Binding ScannerFilters}"
+                              SelectedItem="{Binding SelectedScannerFilter}"
+                              DisplayMemberPath="Display"
+                              ToolTip="Filter by scanner"/>
+                    <ComboBox Grid.Column="3" Style="{StaticResource ToolbarComboBox}" MinWidth="150" MinHeight="32" MaxHeight="32" Margin="8,0,0,0" ItemsSource="{Binding ReviewFilters}" SelectedItem="{Binding SelectedReviewFilter}" ToolTip="Filter by review decision. Open includes due or changed-evidence reviews."/>
+                    <controls:IconTextButton Grid.Column="4"
+                                             Label="Clear"
+                                             Icon="&#xE894;"
+                                             Margin="8,0,0,0"
+                                             IsSecondary="True"
+                                             Command="{Binding ClearTableFiltersCommand}"
+                                             ToolTip="Clear search and table filters"/>
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Row="2" Margin="0,0,0,8">
+            <WrapPanel Margin="0,5,0,3" VerticalAlignment="Center">
+                <CheckBox Content="Auto-fix candidates only" IsChecked="{Binding ShowAutoFixCandidatesOnly, Mode=TwoWay}"
+                          Margin="0,0,16,0" VerticalAlignment="Center" Foreground="#334155" FontSize="12"
+                          ToolTip="Show findings with a recorded automatic fix option. Check and apply validates the current files before approval."/>
+                <TextBlock Text="Select a finding and choose Details, or double-click a row." Foreground="#64748B" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                <Button Style="{StaticResource InformationIconButton}" Width="22" Height="22" MinHeight="0" MinWidth="0" Padding="0" Margin="6,0,0,0" Background="Transparent" BorderThickness="0" Foreground="#2563EB" Cursor="Help"
+                        AutomationProperties.Name="Verification status and help" ToolTipService.ShowDuration="60000">
+                    <svgc:SvgViewbox Source="pack://application:,,,/Assets/information.svg" Width="16" Height="16" Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    <Button.ToolTip>
+                        <ToolTip MaxWidth="420" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                            <StackPanel MaxWidth="380">
+                                <TextBlock Text="Last verification for the selected issue" FontWeight="SemiBold" Foreground="#0F172A" TextWrapping="Wrap"/>
+                                <TextBlock Text="{Binding SelectedFinding.VerificationStatus, TargetNullValue='Select a finding to see its status.', FallbackValue='Select a finding to see its status.'}" TextWrapping="Wrap" Foreground="#334155" Margin="0,5,0,10"/>
+                                <TextBlock Text="Verify fix checks current files. It does not edit them or accept a baseline." TextWrapping="Wrap" Foreground="#475569"/>
+                                <TextBlock Text="Combined history may include older findings. A previous check is not a permanent resolved status; verify again if the issue is reported in a newer scan." TextWrapping="Wrap" Foreground="#475569" Margin="0,8,0,0"/>
+                            </StackPanel>
+
+                        </ToolTip>
+                    </Button.ToolTip>
+                </Button>
+            </WrapPanel>
+            <controls:GridPager
+                                DataContext="{Binding FindingsPager}"
+                                Margin="0,6,0,0"/>
+        </StackPanel>
+
+            <DataGrid Grid.Row="3"
+                      x:Name="FindingsGrid"
+                      ItemsSource="{Binding Findings}"
+                      SelectedItem="{Binding SelectedFinding}"
+                      SelectionMode="Single"
+                      SelectionUnit="FullRow"
+                      MouseDoubleClick="FindingsGrid_MouseDoubleClick"
+                      Sorting="FindingsGrid_Sorting"
+                      CanUserResizeColumns="True"
+                      CanUserReorderColumns="True"
+                      ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                      ScrollViewer.VerticalScrollBarVisibility="Auto"
+                      ScrollViewer.CanContentScroll="True"
+                      EnableRowVirtualization="True"
+                      EnableColumnVirtualization="True"
+                      Background="#FFFFFF"
+                      BorderBrush="#E2E8F0"
+                      BorderThickness="1"
+                      RowHeight="34"
+                      ColumnHeaderHeight="38"
+                      AlternatingRowBackground="#FFFFFF"
+                      GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#E8EDF3"
+                      RowStyle="{StaticResource VulnerabilityFindingRowStyle}"
+                      CellStyle="{StaticResource VulnerabilityFindingCellStyle}"
+                      ColumnHeaderStyle="{StaticResource VulnerabilityFindingColumnHeaderStyle}">
+
+            <DataGrid.Columns>
+
+                <DataGridTemplateColumn x:Name="SeverityColumn" Header="Severity" Width="118" MinWidth="108"
+                                        SortMemberPath="SeverityRiskSortOrder">
+
+                    <DataGridTemplateColumn.CellTemplate>
+
+                        <DataTemplate>
+
+                            <Border CornerRadius="10"
+                                    Padding="8,3"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    SnapsToDevicePixels="True">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="#F1F5F9"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Severity}" Value="{x:Static domain:Severity.Critical}">
+                                                <Setter Property="Background" Value="#FEE2E2"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Severity}" Value="{x:Static domain:Severity.High}">
+                                                <Setter Property="Background" Value="#FFEDD5"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Severity}" Value="{x:Static domain:Severity.Medium}">
+                                                <Setter Property="Background" Value="#FEF3C7"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Severity}" Value="{x:Static domain:Severity.Low}">
+                                                <Setter Property="Background" Value="#DBEAFE"/>
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding Severity}" Value="{x:Static domain:Severity.Informational}">
+                                                <Setter Property="Background" Value="#F1F5F9"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <TextBlock Text="{Binding SeverityBadgeLabel}"
+                                           FontSize="11"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="#64748B"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Severity}" Value="{x:Static domain:Severity.Critical}">
+                                                    <Setter Property="Foreground" Value="#DC3545"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Severity}" Value="{x:Static domain:Severity.High}">
+                                                    <Setter Property="Foreground" Value="#EA7528"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Severity}" Value="{x:Static domain:Severity.Medium}">
+                                                    <Setter Property="Foreground" Value="#B98617"/>
+                                                </DataTrigger>
+                                                <DataTrigger Binding="{Binding Severity}" Value="{x:Static domain:Severity.Low}">
+                                                    <Setter Property="Foreground" Value="#2563EB"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Border>
+
+                        </DataTemplate>
+
+                    </DataGridTemplateColumn.CellTemplate>
+
+                </DataGridTemplateColumn>
+
+                <DataGridTemplateColumn x:Name="ScannerColumn" Header="Scanner" Width="180" MinWidth="150"
+                                        SortMemberPath="Scanner">
+
+                    <DataGridTemplateColumn.CellTemplate>
+
+                        <DataTemplate>
+
+                            <TextBlock Text="{Binding Scanner}" Style="{StaticResource FindingGridScannerCell}"/>
+
+                        </DataTemplate>
+
+                    </DataGridTemplateColumn.CellTemplate>
+
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn x:Name="TargetColumn" Header="Target" Binding="{Binding TargetName}"
+                                    Width="110" MinWidth="110"
+                                    ElementStyle="{StaticResource FindingGridTargetCell}"/>
+
+                <DataGridTextColumn x:Name="FindingsAsOfColumn" Header="Findings as of"
+                                    Binding="{Binding ScanStartedDisplay}" SortMemberPath="FindingsAsOfUtc" Width="172" MinWidth="152"
+                                    ElementStyle="{StaticResource FindingGridEllipsisText}"/>
+
+                <DataGridTextColumn x:Name="RuleColumn" Header="Rule / CVE" Binding="{Binding RuleId}"
+                                    Width="200" MinWidth="120"
+                                    ElementStyle="{StaticResource FindingGridRuleCell}"/>
+
+                <DataGridTextColumn x:Name="FindingColumn" Header="Finding" Binding="{Binding Title}"
+                                    Width="180" MinWidth="120"
+                                    ElementStyle="{StaticResource FindingGridTitleCell}"/>
+
+                <DataGridTextColumn x:Name="LocationColumn" Header="Location"
+                                    Binding="{Binding LocationDisplay}" Width="200" MinWidth="140"
+                                    ElementStyle="{StaticResource FindingGridLocationCell}"/>
+
+                <DataGridTextColumn x:Name="FileChangeColumn" Header="File change"
+                                    Binding="{Binding CorrelationDisplay}" Width="160" MinWidth="120"
+                                    ElementStyle="{StaticResource FindingGridCorrelationCell}"
+                                    ToolTipService.ToolTip="Integrity file change on the same scan with a matching path (Phase 12 correlation)."/>
+
+                <DataGridTextColumn x:Name="PackageCveColumn" Header="Package / CVE"
+                                    Binding="{Binding CvePackageDisplay}" Width="140" MinWidth="100"
+                                    ElementStyle="{StaticResource FindingGridCvePackageCell}"/>
+
+                <DataGridTemplateColumn x:Name="AutoFixColumn" Header="Auto fix" Width="113" MinWidth="113"
+                                        SortMemberPath="SupportsAutoFix"
+                                        CanUserSort="True"
+                                        ToolTipService.ToolTip="Check required means the finding has a recorded automatic fix option.">
+
+                    <DataGridTemplateColumn.CellTemplate>
+
+                        <DataTemplate>
+
+                            <TextBlock Text="{Binding AutoFixStatus}" ToolTip="{Binding AutoFixToolTip}">
+
+                                <TextBlock.Style>
+
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource FindingCellText}">
+
+                                        <Setter Property="Foreground" Value="#64748B"/>
+
+                                        <Style.Triggers>
+
+                                            <DataTrigger Binding="{Binding SupportsAutoFix}" Value="True">
+
+                                                <Setter Property="Foreground" Value="#047857"/>
+
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+
+                                            </DataTrigger>
+
+                                        </Style.Triggers>
+
+                                    </Style>
+
+                                </TextBlock.Style>
+
+                            </TextBlock>
+
+                        </DataTemplate>
+
+                    </DataGridTemplateColumn.CellTemplate>
+
+                </DataGridTemplateColumn>
+
+                <DataGridTextColumn x:Name="ReviewStatusColumn" Header="Review" Binding="{Binding ReviewStatus}" Width="120" MinWidth="100">
+                    <DataGridTextColumn.CellStyle><Style TargetType="DataGridCell" BasedOn="{StaticResource VulnerabilityFindingCellStyle}"><Setter Property="ToolTip" Value="{Binding ReviewDetails}"/></Style></DataGridTextColumn.CellStyle>
+                </DataGridTextColumn>
+
+                <DataGridTextColumn x:Name="HowToFixColumn" Header="How to fix"
+                                    Binding="{Binding HowToFixDisplay}" Width="260" MinWidth="160"
+                                    ElementStyle="{StaticResource FindingGridHowToFixCell}"/>
+
+            </DataGrid.Columns>
+
+            </DataGrid>
+
+
+
+        </Grid>
+
+        <TextBlock Grid.Row="2"
+                   Text="{Binding StatusMessage}"
+                   Foreground="#64748B"
+                   Margin="0,8,0,0"
+                   FontSize="12"
+                   TextWrapping="Wrap"
+                   Visibility="{Binding IsFindingsTableExpanded, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Inverse}"/>
+
+    </Grid>
+
+</UserControl>

@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" width="52" height="52" fill="none" aria-label="03_baseline_library">
+ <defs><linearGradient id="ice" x1="5" y1="4" x2="46" y2="49" gradientUnits="userSpaceOnUse"><stop stop-color="#FFFFFF"/><stop offset="0.40" stop-color="#D9F9FF"/><stop offset="0.74" stop-color="#69DFFA"/><stop offset="1" stop-color="#79A4FF"/></linearGradient></defs>
+ <g stroke="url(#ice)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="11" width="8" height="31" rx="1"/><rect x="20" y="11" width="8" height="31" rx="1"/><path d="m32 13 7-2 8 30-7 2z"/><path d="M11 16h2M23 16h2M11 37h2M23 37h2M35 18l2-.5M41 36l2-.5"/></g>
+</svg>

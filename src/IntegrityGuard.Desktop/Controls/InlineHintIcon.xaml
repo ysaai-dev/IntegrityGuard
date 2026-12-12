@@ -1,0 +1,10 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Controls.InlineHintIcon"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
+             x:Name="Root"
+             VerticalAlignment="Center"
+             IsHitTestVisible="False"
+             Focusable="False">
+    <svgc:SvgViewbox Source="pack://application:,,,/Assets/information.svg" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+</UserControl>

@@ -1,0 +1,232 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Views.AskAiView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svgc="http://sharpvectors.codeplex.com/svgc/"
+             xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+             xmlns:conv="clr-namespace:IntegrityGuard.Desktop.Converters">
+    <UserControl.Resources><conv:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter"/></UserControl.Resources>
+    <Border Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="16">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/><RowDefinition Height="*" MinHeight="90"/><RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Width="28" Height="28" Padding="0" Margin="10,0,0,0"
+                        VerticalAlignment="Top" Click="Information_Click" ToolTip="About local answers and documentation"
+                        AutomationProperties.Name="About local answers and documentation" Style="{StaticResource InformationIconButton}">
+                    <svgc:SvgViewbox Source="pack://application:,,,/Assets/information.svg" Width="20" Height="20" Stretch="Uniform" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                </Button>
+                <TextBlock DockPanel.Dock="Right" Text="{Binding ContextModelLabel}" Foreground="#1E40AF" FontSize="12"
+                           VerticalAlignment="Center" Margin="12,0,0,0"/>
+                <TextBlock Text="Ask yAI" FontSize="21" FontWeight="SemiBold" Foreground="#0F172A"/>
+            </DockPanel>
+            <TextBox x:Name="QuestionInput" Grid.Row="1" Text="{Binding Question, UpdateSourceTrigger=PropertyChanged}" IsReadOnly="{Binding IsBusy}" MaxLength="2000" AcceptsReturn="True"
+                     Height="54" Margin="0,8,0,8" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                     AutomationProperties.Name="Ask an IntegrityGuard product question" ToolTip="For example: How do I create a baseline? Press Ctrl+Enter to ask."
+                     PreviewKeyDown="Question_PreviewKeyDown"/>
+            <Thumb Grid.Row="1" Height="10" VerticalAlignment="Bottom" Cursor="SizeNS"
+                   DragDelta="QuestionResize_DragDelta" Focusable="True" PreviewKeyDown="QuestionResize_PreviewKeyDown"
+                   ToolTip="Drag up or down to resize the question box. When focused, use Up or Down."
+                   AutomationProperties.Name="Resize question box">
+                <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                        <Grid Background="Transparent">
+                            <Border Width="42" Height="3" CornerRadius="1.5" Background="#94A3B8" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Thumb.Template>
+            </Thumb>
+            <WrapPanel Grid.Row="2" Margin="0,0,0,2" VerticalAlignment="Center">
+                <controls:IconTextButton Label="Ask" Command="{Binding AskCommand}" IsAccent="True" IconSvgSource="pack://application:,,,/Assets/ask_ai_white.svg"
+                                         IsCompact="True" Margin="0,0,8,6"/>
+                <controls:IconTextButton Label="Cancel" Command="{Binding AskCancelCommand}" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/cancel_dialog.svg"
+                                         IsCompact="True" Margin="0,0,8,6"/>
+                <controls:IconTextButton Label="New conversation" ToolTip="Clear the question, answer, and session context" Command="{Binding ClearCommand}" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/clear_selection.svg"
+                                         IsCompact="True" Margin="0,0,8,6"/>
+                <controls:IconTextButton Label="Open Settings" Command="{Binding OpenSettingsCommand}" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/09_settings.svg"
+                                         IsCompact="True" Margin="0,0,8,6"/>
+                <StackPanel Orientation="Horizontal" Margin="8,0,4,6" VerticalAlignment="Center">
+                    <TextBlock Text="Response mode" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox ItemsSource="{Binding ResponseModes}" SelectedItem="{Binding SelectedResponseMode}"
+                              IsEnabled="{Binding CanEditContext}" Width="120" MinHeight="26" Height="26" Padding="6,2" Margin="0,0,6,0"
+                              AutomationProperties.Name="Response mode"
+                              ToolTip="{Binding ResponseModeHint}"/>
+                    <Button Width="24" Height="24" Padding="0" Margin="0,0,8,0" VerticalAlignment="Center"
+                            Style="{StaticResource InformationIconButton}" AutomationProperties.Name="About response mode"
+                            ToolTipService.ShowDuration="30000" Click="ResponseModeInformation_Click">
+                        <Button.ToolTip>
+                            <ToolTip DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                <StackPanel MaxWidth="440">
+                                    <TextBlock Text="{Binding ResponseModeHint}" TextWrapping="Wrap"/>
+                                    <TextBlock Text="{Binding ModeDecisionReason}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </ToolTip>
+                        </Button.ToolTip>
+                        <svgc:SvgViewbox Source="pack://application:,,,/Assets/information.svg" Width="16" Height="16" Stretch="Uniform"/>
+                    </Button>
+                </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,10,6" Visibility="{Binding IsDeepAnalysisSelected, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock Text="Shared token budget" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <ComboBox ItemsSource="{Binding DeepOutputBudgets}" SelectedItem="{Binding DeepOutputTokenLimit}"
+                                  IsEnabled="{Binding CanEditContext}" Width="85" AutomationProperties.Name="Deep Analysis shared reasoning and output token budget"
+                                  ToolTip="Shared by private reasoning and final answer. Exhausting it may produce no answer; incomplete code is withheld."/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding ExecutionModeLabel}" ToolTip="{Binding ExecutionModeLabel}" TextTrimming="CharacterEllipsis" MaxWidth="200" VerticalAlignment="Center" Foreground="#475569" Margin="0,0,0,6" FontSize="11"/>
+            </WrapPanel>
+            <StackPanel Grid.Row="3">
+                <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="5" Padding="7" Margin="0,0,0,6"
+                        Visibility="{Binding ShowCpuAdvisory, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Content="×" Command="{Binding DismissCpuAdvisoryCommand}" Padding="5,0" Margin="7,0,0,0" ToolTip="Dismiss this CPU information for this model in this window" AutomationProperties.Name="Dismiss CPU information"/>
+                        <TextBlock Text="Deep Analysis may take several minutes when running on the CPU. Fast mode provides quicker responses, while Deep Analysis allows more extensive reasoning." TextWrapping="Wrap" FontSize="11" Foreground="#475569"/>
+                    </DockPanel>
+                </Border>
+                <Border Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="6" Padding="8" Margin="0,0,0,6"
+                        Visibility="{Binding HasFindingContext, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel>
+                        <DockPanel>
+                            <WrapPanel DockPanel.Dock="Right" Margin="12,0,0,0">
+                                <controls:IconTextButton Label="Update attached code" IconSvgSource="pack://application:,,,/Assets/view_diff.svg" IsSecondary="True" IsCompact="True" Margin="0,0,8,0"
+                                    Command="{Binding RefreshCodeContextCommand}" Visibility="{Binding HasRefreshableContext, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    ToolTip="Use this after editing your file. Preview and include the latest code before asking yAI again. Including it clears the previous answer, proposal and conversation. Your file is unchanged."/>
+                                <controls:IconTextButton Label="Remove context" Command="{Binding ClearCommand}" IsSecondary="True" IsCompact="True"
+                                    IconSvgSource="pack://application:,,,/Assets/clear_selection.svg" ToolTip="Clear the attached context, answer and conversation."/>
+                            <controls:IconTextButton Label="Add repair context" IconSvgSource="pack://application:,,,/Assets/add.svg" IsSecondary="True"
+                                    Command="{Binding AddRepairContextCommand}" IsEnabled="{Binding CanEditContext}" Margin="8,0,0,0" IsCompact="True"
+                                    ToolTip="Optional: provide the exact scanner message, related code or project details. Including details clears the previous answer and conversation. Nothing is sent until you press Ask."
+                                    Visibility="{Binding HasFindingContext, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            </WrapPanel>
+                            <TextBlock Text="{Binding FindingContextLabel}" ToolTip="{Binding FindingContextPreview}" TextWrapping="Wrap" VerticalAlignment="Center" Foreground="#1E40AF"/>
+                        </DockPanel>
+                        <TextBlock Text="Some included evidence is a shortened field or limited code excerpt. Review the full relevant code before treating a proposal as a complete fix."
+                                   Visibility="{Binding HasLimitedEvidence, Converter={StaticResource BoolToVisibilityConverter}}" TextWrapping="Wrap" FontSize="11" Foreground="#92400E" Margin="0,4,0,0"/>
+                        <TextBlock Text="An automatic fix option is recorded. In Vulnerabilities, choose Check and apply, then review the result before confirming an edit. Ask yAI can explain the issue."
+                                   Visibility="{Binding HasAutomaticFix, Converter={StaticResource BoolToVisibilityConverter}}"
+                                   TextWrapping="Wrap" Foreground="#166534" FontSize="12" Margin="0,6,0,0"/>
+                        <StackPanel Margin="0,8,0,3" Visibility="{Binding HasRecordedDependencyFix, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Text="Scanner-recorded dependency fix" FontWeight="SemiBold" Foreground="#0F172A"/>
+                            <TextBlock Text="{Binding RecordedDependencyFix}" TextWrapping="Wrap" Foreground="#334155" Margin="0,2,0,0"/>
+                        </StackPanel>
+                            <Expander Margin="0,5,0,0" HorizontalContentAlignment="Stretch">
+                                <Expander.Header>
+                                    <WrapPanel>
+                                        <TextBlock Text="Review included details" Margin="0,0,14,0"/>
+                                        <TextBlock Text="{Binding ContextFreshnessMessage}" TextWrapping="Wrap" MaxWidth="520" FontSize="11" Foreground="#92400E" VerticalAlignment="Center"/>
+                                    </WrapPanel>
+                                </Expander.Header>
+                                <StackPanel>
+                                    <TextBlock Text="Ask uses the checked fields. Review or exclude sensitive code, diffs and file details. Propose uses a reviewed replacement when a pattern matches. For other eligible findings, it can ask Ollama for a draft in Fast mode. Changing the checked fields clears previous answers."
+                                               TextWrapping="Wrap" Foreground="#475569" Margin="0,5,0,6"/>
+                                    <ScrollViewer MaxHeight="180" VerticalScrollBarVisibility="Auto">
+                                        <ItemsControl ItemsSource="{Binding ContextChoices}" IsEnabled="{Binding CanEditContext}">
+                                            <ItemsControl.ItemTemplate><DataTemplate>
+                                                <StackPanel Margin="0,0,0,6">
+                                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding Include, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold"/>
+                                                    <TextBox Text="{Binding Value, Mode=OneWay}" Style="{StaticResource SelectableDetailTextBox}" Margin="20,3,0,0" MaxHeight="80" VerticalScrollBarVisibility="Auto"/>
+                                                </StackPanel>
+                                            </DataTemplate></ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </StackPanel>
+                            </Expander>
+                    </StackPanel>
+                </Border>
+                <TextBlock Text="{Binding WaitingElapsed}" FontSize="12" Foreground="#475569" Margin="0,0,0,6"
+                           Visibility="{Binding HasElapsedTime, Converter={StaticResource BoolToVisibilityConverter}}"
+                           AutomationProperties.Name="Request elapsed time"/>
+                <ProgressBar IsIndeterminate="True" Height="3" Margin="0,0,0,6" Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}"/>
+            </StackPanel>
+            <Border Grid.Row="4" MinHeight="150" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="7" Padding="12">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Grid Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding AnswerHeading}" FontSize="12" FontWeight="SemiBold" Foreground="#64748B" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                        <controls:IconTextButton Grid.Column="1" Label="Full answer" IsSecondary="True" IsCompact="True" Margin="0,0,8,0"
+                                                 IconSvgSource="pack://application:,,,/Assets/expand_grid.svg"
+                                                 IsEnabled="{Binding HasAnswer}" Click="OpenFullAnswer_Click"
+                                                 ToolTip="Open this answer in a larger window. Maximize that window to read the whole answer. Nothing is changed."
+                                                 AutomationProperties.Name="Open the full answer"/>
+                        <TextBlock Grid.Column="2" Text="{Binding Status}" ToolTip="{Binding Status}" Foreground="#475569" FontSize="11"
+                                   TextTrimming="CharacterEllipsis" HorizontalAlignment="Stretch" TextAlignment="Right"
+                                   AutomationProperties.LiveSetting="Polite"/>
+                    </Grid>
+                    <StackPanel Grid.Row="1" Margin="0,0,0,8" Visibility="{Binding HasAdviceDisclosure, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <TextBlock Text="{Binding AdviceStatus}" FontWeight="SemiBold" Foreground="#1E40AF" TextWrapping="Wrap" AutomationProperties.Name="Advice verification status" AutomationProperties.LiveSetting="Polite"/>
+                        <Expander Header="Evidence, assumptions and verification scope" Margin="0,4,0,0">
+                            <TextBox Text="{Binding AdviceDetails, Mode=OneWay}" Style="{StaticResource SelectableDetailTextBox}" IsReadOnly="True" MaxHeight="160" VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" AutomationProperties.Name="Advice evidence and assumptions"/>
+                        </Expander>
+                    </StackPanel>
+                    <TextBox Grid.Row="2" Text="{Binding Answer, Mode=OneWay}" Style="{StaticResource SelectableDetailTextBox}" IsReadOnly="True"
+                             Background="Transparent" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                             FontSize="14" FontFamily="{Binding AnswerFontFamily}" Padding="2,4,8,4" VerticalContentAlignment="Top" AutomationProperties.Name="AI answer"/>
+                    <Border Grid.Row="2" Background="#F8FAFC" Padding="4,12"
+                            Visibility="{Binding IsWaitingForAnswer, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel>
+                            <TextBlock Text="Preparing your answer…" FontSize="16" FontWeight="SemiBold" Foreground="#1E40AF" AutomationProperties.LiveSetting="Polite"/>
+                            <TextBlock Text="The local model may be loading, processing context or analysing the evidence. Final-answer text appears as it becomes available; private reasoning is not displayed."
+                                       FontSize="14" Foreground="#475569" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            <TextBlock Text="You can cancel at any time." FontSize="12" Foreground="#64748B" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+            <StackPanel Grid.Row="5" Margin="0,6,0,0">
+                <Border Background="#FFF7ED" BorderBrush="#FED7AA" BorderThickness="1" CornerRadius="5" Padding="8" Margin="0,0,0,6"
+                        Visibility="{Binding HasGuidedRepair, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel>
+                        <TextBlock Text="{Binding RepairFlowTitle}" FontWeight="SemiBold" FontSize="12" TextWrapping="Wrap"/>
+                        <Border Background="#FEF3C7" BorderBrush="#F59E0B" BorderThickness="1" CornerRadius="4" Padding="7,6" Margin="0,6,0,0"
+                                Visibility="{Binding ShowProposeReadinessHint, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <TextBlock Text="{Binding ProposeReadinessHint}" TextWrapping="Wrap" FontSize="12" Foreground="#92400E"
+                                       AutomationProperties.Name="Propose readiness"/>
+                        </Border>
+                        <controls:IconTextButton Label="{Binding RepairActionLabel}" Command="{Binding ContinueRepairCommand}" IsAccent="True" IconSvgSource="pack://application:,,,/Assets/next_change.svg" HorizontalAlignment="Left" Margin="0,7,0,5" ToolTipService.ShowOnDisabled="True" ToolTip="{Binding RepairStepHint}"/>
+                        <TextBlock Text="{Binding RepairStepHint}" TextWrapping="Wrap" FontSize="12" Foreground="#475569" Margin="0,0,0,6"/>
+                        <TextBlock Visibility="{Binding HasCodeActions, Converter={StaticResource BoolToVisibilityConverter}}" Text="{Binding RepairReviewSummary}" TextWrapping="Wrap" Foreground="#92400E" FontSize="12"/>
+                        <TextBlock Text="{Binding AppliedRepairSummary}" Visibility="{Binding HasAppliedRepair, Converter={StaticResource BoolToVisibilityConverter}}" TextWrapping="Wrap" Foreground="#475569" FontSize="12"/>
+                        <Expander Header="Advanced validation (optional)" IsExpanded="{Binding UseAdvancedValidation,Mode=TwoWay}" Margin="0,7,0,0">
+                        <StackPanel>
+                        <TextBlock Text="For developers who want the full validation cycle before applying: builds, project tests, attack tests and custom commands. These checks are optional; missing checks remain Not run." TextWrapping="Wrap" FontSize="12" Margin="0,5,0,0"/>
+                        <WrapPanel Margin="0,8,0,-6">
+                            <controls:IconTextButton Label="Review code comparison" Visibility="{Binding HasCodeReview, Converter={StaticResource BoolToVisibilityConverter}}" Command="{Binding ReviewCodeFixCommand}" Padding="8,4" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/details.svg" Margin="0,0,8,6" ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="20000"
+                                    ToolTip="Compare the approved source snapshot with the proposed replacement and see added or removed lines. Opens a review window; no files are changed and no model request is sent."/>
+                            <controls:IconTextButton Label="Review validation results" Command="{Binding ReviewValidationResultsCommand}" Padding="8,4" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/view_details.svg" Margin="0,0,8,6"
+                                Visibility="{Binding HasCodeReview, Converter={StaticResource BoolToVisibilityConverter}}" ToolTip="See what passed, failed or did not run, with a next step for every check and retained command output."/>
+                            <controls:IconTextButton Label="Choose checks…" Command="{Binding SetupValidationCommand}" IsEnabled="{Binding CanEditContext}" Padding="8,4" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/09_settings.svg" Margin="0,0,8,6" ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="20000"
+                                    ToolTip="Choose the project and configure build, test and scanner commands. Saving creates a setup file. No checks or model requests run during setup."/>
+                            <controls:IconTextButton Label="Test proposed fix…" Command="{Binding ValidateProjectCommand}" Padding="8,4" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/check_for_updates.svg" Margin="0,0,8,6"
+                                    Visibility="{Binding HasCodeReview, Converter={StaticResource BoolToVisibilityConverter}}" ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="20000"
+                                    ToolTip="After your confirmation, run the configured checks against temporary project copies. See which checks passed, failed or did not run. The app does not patch the working source. Requires a complete proposal."/>
+                            <controls:IconTextButton Label="Cancel validation" Command="{Binding ValidateProjectCancelCommand}" Padding="8,4" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/cancel_dialog.svg" Margin="0,0,8,6"
+                                    Visibility="{Binding IsValidating, Converter={StaticResource BoolToVisibilityConverter}}" ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="20000"
+                                    ToolTip="Stop the current validation run and its active command. Incomplete checks do not count as passes. The app does not apply changes to the working source."/>
+                            <controls:IconTextButton Label="Revise this fix" Command="{Binding CompleteCodeFixCommand}" Margin="0,0,0,6" Padding="8,4" IsSecondary="True" IconSvgSource="pack://application:,,,/Assets/edit.svg"
+                                    Visibility="{Binding HasCodeActions, Converter={StaticResource BoolToVisibilityConverter}}" ToolTipService.ShowOnDisabled="True" ToolTipService.InitialShowDelay="350" ToolTipService.ShowDuration="20000"
+                                    ToolTip="Send one new request to the local model to improve or complete this proposal, using available rejection or validation details. Revised code needs fresh validation. No files are changed."/>
+                        </WrapPanel>
+                        </StackPanel>
+                        </Expander>
+                    </StackPanel>
+                </Border>
+                <Expander Header="Request details" FontSize="11" Foreground="#64748B" Margin="0,2,0,6">
+                    <ScrollViewer MaxHeight="90" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Margin="20,6,0,0">
+                            <TextBlock Text="{Binding PerformanceSummary}" TextWrapping="Wrap" Foreground="#64748B" FontSize="11" Margin="0,0,0,4"/>
+                            <TextBlock Text="{Binding ConversationLabel}" TextWrapping="Wrap" Foreground="#64748B" FontSize="11" Margin="0,0,0,4"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Expander>
+                <ItemsControl ItemsSource="{Binding Sources}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate><DataTemplate>
+                        <controls:IconTextButton Label="{Binding Label}" ToolTip="{Binding Title}" IsSecondary="True" IsCompact="True"
+                                                 IconSvgSource="pack://application:,,,/Assets/license_notices.svg" Margin="0,0,8,5"
+                                                 Command="{Binding DataContext.OpenSourceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                    </DataTemplate></ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

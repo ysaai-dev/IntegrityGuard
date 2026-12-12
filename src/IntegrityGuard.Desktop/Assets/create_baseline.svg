@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+
+  <defs>
+    <linearGradient id="gWhiteBlue" x1="0" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D9E8FF"/>
+    </linearGradient>
+    <linearGradient id="gBlueCyan" x1="0" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#80F0F5"/>
+      <stop offset="1" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="gBlueDeep" x1="0" y1="0" x2="20" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#102E8A"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="1" stdDeviation="0.8" flood-color="#0B1E57" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <path d="M4 6.2L10 3.9L16 6.2L10 8.5L4 6.2Z" fill="url(#gBlueCyan)" stroke="#0C2A71" stroke-width="0.9" stroke-linejoin="round"/>
+    <path d="M4 9.4L10 7.1L16 9.4L10 11.7L4 9.4Z" fill="url(#gWhiteBlue)" stroke="#0C2A71" stroke-width="0.9" stroke-linejoin="round"/>
+    <path d="M4 12.6L10 10.3L16 12.6L10 14.9L4 12.6Z" fill="url(#gWhiteBlue)" stroke="#0C2A71" stroke-width="0.9" stroke-linejoin="round"/>
+    <circle cx="14.8" cy="14.5" r="2.2" fill="url(#gBlueCyan)" stroke="#0C2A71" stroke-width="0.8"/>
+    <path d="M13.8 14.5L14.5 15.2L15.9 13.7" stroke="#0C2A71" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

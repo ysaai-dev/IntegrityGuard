@@ -1,0 +1,291 @@
+# IntegrityGuard bundled Semgrep rules: common web weaknesses the Semgrep community "auto" rules miss.
+# Rules stay general (no sample-specific names). Each carries a CWE so fix guidance and routing work.
+rules:
+  - id: integrityguard.php.reflected-xss
+    message: Request input reaches HTML output without encoding. Encode it with htmlspecialchars($value, ENT_QUOTES, 'UTF-8') at the point of output.
+    severity: ERROR
+    languages: [php]
+    metadata: { cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"], vulnerability_class: ["Cross-Site-Scripting (XSS)"], category: security }
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: $_GET
+          - pattern: $_POST
+          - pattern: $_REQUEST
+          - pattern: $_COOKIE
+    pattern-sanitizers:
+      - pattern-either:
+          - pattern: htmlspecialchars(...)
+          - pattern: htmlentities(...)
+          - pattern: strip_tags(...)
+          - pattern: intval(...)
+          - pattern: (int) $X
+          - pattern: json_encode(...)
+          - pattern: urlencode(...)
+          - pattern: rawurlencode(...)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: echo ...;
+          - pattern: print(...)
+          - pattern: printf(...)
+
+  - id: integrityguard.javascript.dom-xss-html-sink
+    message: Non-constant data is written as HTML. Use textContent (or build elements), or sanitize with a vetted HTML sanitizer before assigning HTML.
+    severity: WARNING
+    languages: [javascript, typescript]
+    metadata: { cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"], vulnerability_class: ["Cross-Site-Scripting (XSS)"], category: security }
+    patterns:
+      - pattern-either:
+          - pattern: $EL.innerHTML = $X
+          - pattern: $EL.outerHTML = $X
+          - pattern: $EL.insertAdjacentHTML($POS, $X)
+          - pattern: document.write($X)
+          - pattern: document.writeln($X)
+      - pattern-not: $EL.innerHTML = "..."
+      - pattern-not: $EL.outerHTML = "..."
+      - pattern-not: $EL.insertAdjacentHTML($POS, "...")
+      - pattern-not: document.write("...")
+      - pattern-not: document.writeln("...")
+      - pattern-not: $EL.innerHTML = DOMPurify.sanitize(...)
+      - pattern-not: $EL.innerHTML = $S.sanitize(...)
+
+  - id: integrityguard.javascript.open-redirect
+    message: A navigation target comes from the URL. Allow only same-origin relative paths (or an allow-list) before navigating.
+    severity: WARNING
+    languages: [javascript, typescript]
+    metadata: { cwe: ["CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"], vulnerability_class: ["Open Redirect"], category: security }
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: location.search
+          - pattern: location.hash
+          - pattern: window.location.search
+          - pattern: window.location.hash
+          - pattern: document.location.search
+          - pattern: document.URL
+          - pattern: document.referrer
+    pattern-sanitizers:
+      - pattern: safeRedirectTarget(...)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: location.assign($X)
+          - pattern: location.replace($X)
+          - pattern: window.location.assign($X)
+          - pattern: window.location.replace($X)
+          - pattern: location.href = $X
+          - pattern: window.location.href = $X
+          - pattern: window.location = $X
+          - pattern: document.location = $X
+          - pattern: window.open($X, ...)
+
+  - id: integrityguard.asp.reflected-xss
+    message: A value read from the request is written to the page without Server.HTMLEncode / HttpUtility.HtmlEncode.
+    severity: ERROR
+    languages: [generic]
+    paths: { include: ["*.asp", "*.aspx", "*.ascx", "*.asa"] }
+    metadata: { cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"], vulnerability_class: ["Cross-Site-Scripting (XSS)"], category: security }
+    pattern-either:
+      - pattern-regex: (?is)\b(\w+)\s*=\s*Request(?:\.Unvalidated)?(\.QueryString|\.Form|\.Params|\.Cookies)?\s*[\[(][^\n]*\n.*?(Response\.Write\s*\(?\s*\1\b|<%=\s*\1\s*%>)
+      - pattern-regex: (?i)(Response\.Write\s*\(?|<%=)\s*Request(?:\.Unvalidated)?(\.QueryString|\.Form|\.Params|\.Cookies)?\s*[\[(]
+
+  - id: integrityguard.asp.open-redirect
+    message: The redirect target comes from the request. Allow only local relative paths (or an allow-list) before redirecting.
+    severity: WARNING
+    languages: [generic]
+    paths: { include: ["*.asp", "*.aspx", "*.ascx", "*.asa"] }
+    metadata: { cwe: ["CWE-601: URL Redirection to Untrusted Site ('Open Redirect')"], vulnerability_class: ["Open Redirect"], category: security }
+    patterns:
+      - pattern-either:
+          - pattern-regex: (?is)\b(\w+)\s*=\s*Request(?:\.Unvalidated)?(\.QueryString|\.Form|\.Params)?\s*[\[(][^\n]*\n.*?Response\.Redirect(?:\s+|\s*\()\s*\1\b
+          - pattern-regex: (?i)Response\.Redirect(?:\s+|\s*\()\s*Request(?:\.Unvalidated)?(\.QueryString|\.Form|\.Params)?\s*[\[(]
+      - pattern-not-regex: (?i)SafeRedirectTarget\s*\(
+
+  - id: integrityguard.java.zip-slip
+    message: An archive entry name is joined to the destination without checking that the result stays inside it. Normalize the path and require startsWith(destination) before writing.
+    severity: ERROR
+    languages: [java]
+    metadata: { cwe: ["CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"], vulnerability_class: ["Path Traversal"], category: security }
+    patterns:
+      - pattern-either:
+          - pattern: $ROOT.resolve($ENTRY.getName())
+          - pattern: new File($ROOT, $ENTRY.getName())
+          - pattern: Paths.get($ROOT, $ENTRY.getName())
+      - pattern-not-inside: |
+          $T = $ROOT.resolve($ENTRY.getName()).normalize();
+          ...
+          if (<... $T.startsWith(...) ...>) { ... }
+          ...
+      - pattern-not-inside: |
+          $T = $ROOT.resolve($ENTRY.getName()).normalize();
+          ...
+          if (<... $T.startsWith(...) ...>) $STMT;
+          ...
+
+  - id: integrityguard.csharp.zip-slip
+    message: An archive entry path is combined with the destination without checking that the result stays inside it. Use Path.GetFullPath and require it to start with the full destination path before extracting.
+    severity: ERROR
+    languages: [csharp]
+    metadata: { cwe: ["CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"], vulnerability_class: ["Path Traversal"], category: security }
+    patterns:
+      - pattern-either:
+          - pattern: Path.Combine($ROOT, $ENTRY.FullName)
+          - pattern: Path.Join($ROOT, $ENTRY.FullName)
+      - pattern-not-inside: Path.GetFullPath(Path.Combine($ROOT, $ENTRY.FullName))
+      - pattern-not-inside: Path.GetFullPath(Path.Join($ROOT, $ENTRY.FullName))
+
+  - id: integrityguard.csharp.fixed-seed-random
+    message: System.Random with a constant seed produces the same sequence every run. Use RandomNumberGenerator for tokens, keys and anything security related.
+    severity: WARNING
+    languages: [csharp]
+    metadata: { cwe: ["CWE-338: Use of Cryptographically Weak Pseudo-Random Number Generator (PRNG)"], vulnerability_class: ["Cryptographic Issues"], category: security }
+    patterns:
+      - pattern: new Random($SEED)
+      - metavariable-regex: { metavariable: $SEED, regex: '^-?\d+$' }
+
+  - id: integrityguard.generic.hardcoded-credential
+    message: A password, secret, token or API key is stored in plain text in a configuration file. Move it to a secret store or environment variable that is not committed or deployed, and rotate it.
+    severity: ERROR
+    languages: [generic]
+    paths:
+      include: ["*.json", "*.env", ".env", ".env.*", "*.yml", "*.yaml", "*.ini", "*.properties", "*.config", "*.conf", "*.toml"]
+      exclude: ["package.json", "package-lock.json", "composer.json", "composer.lock", "*.lock", "*-expected-findings.json"]
+    metadata: { cwe: ["CWE-798: Use of Hard-coded Credentials"], vulnerability_class: ["Hard-coded Secrets"], category: security }
+    pattern-either:
+      - pattern-regex: (?i)"[^"\n]*(password|passwd|pwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|private[_-]?key|client[_-]?secret)[^"\n]*"\s*:\s*"(?!\$\{|\{\{|<|%|\*+"|changeme|change-me|your[_-]|example|placeholder|xxx)[^"\s]{4,}"
+      - pattern-regex: (?im)^[ \t]*(export[ \t]+)?[A-Z0-9_]*(PASSWORD|PASSWD|SECRET|TOKEN|API_?KEY|ACCESS_?KEY|PRIVATE_?KEY)[A-Z0-9_]*[ \t]*=[ \t]*["']?(?!\$\{|\$\(|<|changeme|your_|example|placeholder|xxx)[^\s"'#]{4,}
+      - pattern-regex: (?im)^[ \t]*[\w.-]*(password|passwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|private[_-]?key|client[_-]?secret)[\w.-]*[ \t]*[:=][ \t]*["']?(?!\$\{|\{\{|<|%|ENC\(|changeme|your[_-]|example|placeholder|xxx)[^\s"'#]{4,}
+
+  - id: integrityguard.c.command-injection
+    message: A command passed to system or popen includes non-literal data. Pass a fixed program and separate arguments, and do not build a shell command from input.
+    severity: ERROR
+    languages: [c]
+    metadata: { cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"], vulnerability_class: ["Command Injection"], category: security }
+    pattern-either:
+      - patterns:
+          - pattern: system($CMD)
+          - pattern-not: system("...")
+      - patterns:
+          - pattern: popen($CMD, $MODE)
+          - pattern-not: popen("...", $MODE)
+
+  - id: integrityguard.kotlin.command-injection
+    message: Runtime.exec is invoked with a shell command string. Start a fixed program and pass untrusted values as separate arguments.
+    severity: ERROR
+    languages: [kotlin]
+    metadata: { cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"], vulnerability_class: ["Command Injection"], category: security }
+    pattern-either:
+      - pattern: Runtime.getRuntime().exec("...$...")
+      - pattern: Runtime.getRuntime().exec("...${...}...")
+      - pattern: Runtime.getRuntime().exec($A + $B)
+
+  - id: integrityguard.kotlin.sql-injection
+    message: A SQL statement is executed from a non-literal string. Bind untrusted values as parameters.
+    severity: ERROR
+    languages: [kotlin]
+    metadata: { cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"], vulnerability_class: ["SQL Injection"], category: security }
+    pattern-either:
+      - patterns:
+          - pattern: $S.executeQuery($Q)
+          - pattern-not: $S.executeQuery("...")
+      - patterns:
+          - pattern: $S.executeUpdate($Q)
+          - pattern-not: $S.executeUpdate("...")
+
+  - id: integrityguard.scala.command-injection
+    message: Runtime.exec is invoked with a shell command string. Start a fixed program and pass untrusted values as separate arguments.
+    severity: ERROR
+    languages: [scala]
+    metadata: { cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"], vulnerability_class: ["Command Injection"], category: security }
+    pattern-either:
+      - pattern: Runtime.getRuntime.exec("...")
+      - pattern: Runtime.getRuntime.exec($A + $B)
+      - pattern: Runtime.getRuntime().exec("...")
+      - pattern: Runtime.getRuntime().exec($A + $B)
+
+  - id: integrityguard.rust.command-injection
+    message: A shell is started with a non-literal command string. Run a fixed program and pass arguments separately.
+    severity: ERROR
+    languages: [rust]
+    metadata: { cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"], vulnerability_class: ["Command Injection"], category: security }
+    pattern-either:
+      - patterns:
+          - pattern: std::process::Command::new("sh").arg("-c").arg($CMD)
+          - pattern-not: std::process::Command::new("sh").arg("-c").arg("...")
+      - patterns:
+          - pattern: Command::new("sh").arg("-c").arg($CMD)
+          - pattern-not: Command::new("sh").arg("-c").arg("...")
+
+  - id: integrityguard.shell.eval
+    message: eval runs a string that can include untrusted input. Run a fixed program and pass arguments separately.
+    severity: ERROR
+    languages: [bash]
+    paths: { exclude: ["malware/**"] }
+    metadata: { cwe: ["CWE-78: Improper Neutralization of Special Elements used in an OS Command ('OS Command Injection')"], vulnerability_class: ["Command Injection"], category: security }
+    pattern-regex: (?m)^[^#\n]*\beval\b
+
+  - id: integrityguard.swift.sql-interpolation
+    message: Untrusted text is interpolated into a SQL string. Bind the value as a parameter.
+    severity: ERROR
+    languages: [swift]
+    metadata: { cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"], vulnerability_class: ["SQL Injection"], category: security }
+    pattern-regex: (?i)(SELECT|INSERT|UPDATE|DELETE)\b[^\n]*\\\(
+
+  - id: integrityguard.php.concatenated-sql
+    message: A SQL statement is built by concatenating a variable. Bind the value as a parameter of a prepared statement.
+    severity: ERROR
+    languages: [php]
+    metadata: { cwe: ["CWE-89: Improper Neutralization of Special Elements used in an SQL Command ('SQL Injection')"], vulnerability_class: ["SQL Injection"], category: security }
+    pattern-regex: (?i)(['"])\s*(SELECT|INSERT|UPDATE|DELETE)\b.*?\1\s*\.\s*\$
+
+  - id: integrityguard.php.dynamic-eval
+    message: eval runs code from a variable. Remove it; do not execute request data.
+    severity: ERROR
+    languages: [php]
+    paths: { exclude: ["malware/**"] }
+    metadata: { cwe: ["CWE-95: Improper Neutralization of Directives in Dynamically Evaluated Code ('Eval Injection')"], vulnerability_class: ["Code Injection"], category: security }
+    patterns:
+      - pattern: eval($CODE)
+      - pattern-not: eval("...")
+
+  - id: integrityguard.php.html-attribute-concatenation
+    message: A variable is concatenated into an HTML attribute. Encode it for that context, and allow only http or https URLs in a link.
+    severity: ERROR
+    languages: [php]
+    metadata: { cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"], vulnerability_class: ["Cross-Site-Scripting (XSS)"], category: security }
+    pattern-regex: (?i)(['"])\s*<\s*a\b.*?\1\s*\.\s*\$
+
+  - id: integrityguard.markup.dom-html-sink
+    message: A page writes non-constant data as HTML. Use textContent or insertAdjacentText.
+    severity: ERROR
+    languages: [generic]
+    paths: { include: ["*.aspx", "*.ascx", "*.html", "*.htm"] }
+    metadata: { cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"], vulnerability_class: ["Cross-Site-Scripting (XSS)"], category: security }
+    pattern-regex: (?i)\.(?:innerHTML\s*=|insertAdjacentHTML\s*\()
+
+  - id: integrityguard.python.path-join-read
+    message: A path is joined with another value and then read. Resolve both paths and require the result to stay inside the allowed directory.
+    severity: ERROR
+    languages: [python]
+    metadata: { cwe: ["CWE-22: Improper Limitation of a Pathname to a Restricted Directory ('Path Traversal')"], vulnerability_class: ["Path Traversal"], category: security }
+    pattern-either:
+      - pattern: ($BASE / $NAME).read_bytes()
+      - pattern: ($BASE / $NAME).read_text(...)
+      - pattern: open($BASE / $NAME, ...)
+
+  - id: integrityguard.python.insecure-http-fetch
+    message: A request uses plain HTTP or turns certificate checks off. Use HTTPS and leave the default certificate checks on.
+    severity: WARNING
+    languages: [python]
+    metadata: { cwe: ["CWE-319: Cleartext Transmission of Sensitive Information"], vulnerability_class: ["Insecure Transport"], category: security }
+    pattern-either:
+      - pattern: urllib.request.urlopen("http://...", ...)
+      - pattern: ssl._create_unverified_context()
+
+  - id: integrityguard.javascript.prototype-merge
+    message: Object.assign copies every property from the incoming object, including __proto__ and constructor. Copy only the keys this feature allows.
+    severity: WARNING
+    languages: [javascript, typescript]
+    metadata: { cwe: ["CWE-1321: Improperly Controlled Modification of Object Prototype Attributes ('Prototype Pollution')"], vulnerability_class: ["Prototype Pollution"], category: security }
+    patterns:
+      - pattern: Object.assign($DST, $SRC)
+      - pattern-not: Object.assign($DST, { ... })

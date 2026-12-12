@@ -1,0 +1,194 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\IntegrityGuard.ico</ApplicationIcon>
+    <AssemblyName>IntegrityGuard</AssemblyName>
+    <Product>IntegrityGuard by YSAAI</Product>
+    <Company>YSAAI</Company>
+    <Description>File integrity monitoring, vulnerability scanning and guided remediation.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
+    <EmbeddedResource Include="Licensing\license-public.pem" LogicalName="IntegrityGuard.Licensing.license-public.pem" />
+    <ProjectReference Include="..\IntegrityGuard.Application\IntegrityGuard.Application.csproj" />
+    <ProjectReference Include="..\IntegrityGuard.Infrastructure\IntegrityGuard.Infrastructure.csproj" />
+    <ProjectReference Include="..\IntegrityGuard.Reporting\IntegrityGuard.Reporting.csproj" />
+    <ProjectReference Include="..\IntegrityGuard.Scanner\IntegrityGuard.Scanner.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
+    <PackageReference Include="Markdig" Version="1.4.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.12" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="9.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="SharpVectors.Wpf" Version="1.8.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\IntegrityGuard-icon-256.png" />
+    <Resource Include="Assets\IntegrityGuard.ico" />
+    <Resource Include="Assets\IntegrityGuard.Tray.ico" />
+    <Resource Include="Assets\tray_shield.svg" />
+    <Resource Include="Assets\00_expand_menu.svg" />
+    <Resource Include="Assets\00_collapse_menu.svg" />
+    <Resource Include="Assets\chevron_left.svg" />
+    <Resource Include="Assets\chevron_right.svg" />
+    <Resource Include="Assets\01_dashboard.svg" />
+    <Resource Include="Assets\02_file_comparison.svg" />
+    <Resource Include="Assets\monitored_folders.svg" />
+    <Resource Include="Assets\03_baseline_library.svg" />
+    <Resource Include="Assets\04_security_scan.svg" />
+    <Resource Include="Assets\scan_results.svg" />
+    <Resource Include="Assets\vulnerabilities.svg" />
+    <Resource Include="Assets\09_settings.svg" />
+    <Resource Include="Assets\06_restore_history.svg" />
+    <Resource Include="Assets\07_reports.svg" />
+    <Resource Include="Assets\08_activity.svg" />
+    <Resource Include="Assets\add.svg" />
+    <Resource Include="Assets\add_white.svg" />
+    <Resource Include="Assets\edit.svg" />
+    <Resource Include="Assets\edit_white.svg" />
+    <Resource Include="Assets\save_white.svg" />
+    <Resource Include="Assets\send_email.svg" />
+    <Resource Include="Assets\copy_version.svg" />
+    <Resource Include="Assets\coffee_white.svg" />
+    <Resource Include="Assets\run_agent.svg" />
+    <Resource Include="Assets\install_agent.svg" />
+    <Resource Include="Assets\folder_up.svg" />
+    <Resource Include="Assets\activate_license_white.svg" />
+    <Resource Include="Assets\add_folder.svg" />
+    <Resource Include="Assets\create_baseline.svg" />
+    <Resource Include="Assets\scan_now.svg" />
+    <Resource Include="Assets\actions.svg" />
+    <Resource Include="Assets\local_folder.svg" />
+    <Resource Include="Assets\ftp_sftp_server.svg" />
+    <Resource Include="Assets\github_repository.svg" />
+    <Resource Include="Assets\file_integrity_scan.svg" />
+    <Resource Include="Assets\full_scan.svg" />
+    <Resource Include="Assets\open_in_explorer.svg" />
+    <Resource Include="Assets\link_source_profiles.svg" />
+    <Resource Include="Assets\sync_from_ftp.svg" />
+    <Resource Include="Assets\enable_monitoring.svg" />
+    <Resource Include="Assets\disable_monitoring.svg" />
+    <Resource Include="Assets\remove_folder.svg" />
+    <Resource Include="Assets\help.svg" />
+    <Resource Include="Assets\product_website.svg" />
+    <Resource Include="Assets\information.svg" />
+    <Resource Include="Assets\search.svg" />
+    <Resource Include="Assets\refresh.svg" />
+    <Resource Include="Assets\update.svg" />
+    <Resource Include="Assets\update_w.svg" />
+    <Resource Include="Assets\check_for_updates.svg" />
+    <Resource Include="Assets\check_for_updates_w.svg" />
+    <Resource Include="Assets\view_diff.svg" />
+    <Resource Include="Assets\ok.svg" />
+    <Resource Include="Assets\ok_white.svg" />
+    <Resource Include="Assets\ask_ai_white.svg" />
+    <Resource Include="Assets\license_notices.svg" />
+    <Resource Include="Assets\remove_model.svg" />
+    <Resource Include="Assets\revert_file.svg" />
+    <Resource Include="Assets\revert_all.svg" />
+    <Resource Include="Assets\open_restore.svg" />
+    <Resource Include="Assets\open_file.svg" />
+    <Resource Include="Assets\previous_change.svg" />
+    <Resource Include="Assets\next_change.svg" />
+    <Resource Include="Assets\close_dialog.svg" />
+    <Resource Include="Assets\cancel_dialog.svg" />
+    <Resource Include="Assets\clear_selection.svg" />
+    <Resource Include="Assets\select_recommended.svg" />
+    <Resource Include="Assets\view_log.svg" />
+    <Resource Include="Assets\export_pdf.svg" />
+    <Resource Include="Assets\export_csv.svg" />
+    <Resource Include="Assets\generate_html.svg" />
+    <Resource Include="Assets\generate_pdf_white.svg" />
+    <Resource Include="Assets\export_excel.svg" />
+    <Resource Include="Assets\details.svg" />
+    <Resource Include="Assets\view_details.svg" />
+    <Resource Include="Assets\expand_grid.svg" />
+    <Resource Include="Assets\apply_fix.svg" />
+    <Resource Include="Assets\reveal.svg" />
+    <Resource Include="Assets\fix_history.svg" />
+    <Resource Include="Assets\run_scanners.svg" />
+    <Resource Include="Assets\columns.svg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Update="appsettings.Development.json" Condition="'$(Configuration)' == 'Debug'">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Content Include="..\..\installer\LICENSE.txt">
+      <Link>LICENSE.txt</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>LICENSE.txt</TargetPath>
+    </Content>
+    <Content Include="..\..\docs\USER_GUIDE.md">
+      <Link>docs\USER_GUIDE.md</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>docs\USER_GUIDE.md</TargetPath>
+    </Content>
+    <Content Include="Help\field-help-topics.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Help\field-help-topics.json</TargetPath>
+    </Content>
+    <Content Include="..\..\scripts\Install-Trivy.bat">
+      <Link>Tools\Install-Trivy.bat</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Tools\Install-Trivy.bat</TargetPath>
+    </Content>
+    <Content Include="..\..\scripts\Install-Trivy.ps1">
+      <Link>Tools\Install-Trivy.ps1</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Tools\Install-Trivy.ps1</TargetPath>
+    </Content>
+    <Content Include="..\..\scripts\Install-Semgrep.bat">
+      <Link>Tools\Install-Semgrep.bat</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Tools\Install-Semgrep.bat</TargetPath>
+    </Content>
+    <Content Include="..\..\scripts\Install-Semgrep.ps1">
+      <Link>Tools\Install-Semgrep.ps1</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Tools\Install-Semgrep.ps1</TargetPath>
+    </Content>
+    <Content Include="..\..\scripts\Install-DependencyCheck.bat">
+      <Link>Tools\Install-DependencyCheck.bat</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Tools\Install-DependencyCheck.bat</TargetPath>
+    </Content>
+    <Content Include="..\..\scripts\Install-DependencyCheck.ps1">
+      <Link>Tools\Install-DependencyCheck.ps1</Link>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <TargetPath>Tools\Install-DependencyCheck.ps1</TargetPath>
+    </Content>
+  </ItemGroup>
+
+  <Target Name="BuildLocalDevelopmentAgent" AfterTargets="Build"
+          Condition="'$(Configuration)' == 'Debug' and '$(DesignTimeBuild)' != 'true' and '$(MSBuildProjectName)' == 'IntegrityGuard.Desktop'">
+    <MSBuild Projects="..\IntegrityGuard.Agent\IntegrityGuard.Agent.csproj" Targets="Build"
+             RemoveProperties="OutDir;TargetFramework;RuntimeIdentifier;PublishDir"
+             Properties="Configuration=Debug;OutputPath=$(MSBuildProjectDirectory)\obj\DevelopmentAgentBuild\" />
+    <ItemGroup>
+      <LocalDevelopmentAgentFiles Include="$(MSBuildProjectDirectory)\obj\DevelopmentAgentBuild\**\*" />
+    </ItemGroup>
+    <Copy SourceFiles="@(LocalDevelopmentAgentFiles)"
+          DestinationFiles="@(LocalDevelopmentAgentFiles->'$(TargetDir)DevelopmentAgent\%(RecursiveDir)%(Filename)%(Extension)')" />
+  </Target>
+</Project>
+

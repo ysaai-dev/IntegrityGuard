@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="outerShield" x1="12" y1="8" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#DDFBFF"/>
+      <stop offset="0.55" stop-color="#8FD8FF"/>
+      <stop offset="1" stop-color="#BFD3FF"/>
+    </linearGradient>
+    <linearGradient id="innerShield" x1="18" y1="14" x2="46" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A6BDA"/>
+      <stop offset="1" stop-color="#0A1E5B"/>
+    </linearGradient>
+    <linearGradient id="warnGrad" x1="31" y1="34" x2="52" y2="55" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DDEBFF"/>
+    </linearGradient>
+    <linearGradient id="warnBorder" x1="27" y1="30" x2="54" y2="57" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7AF3F3"/>
+      <stop offset="1" stop-color="#44A8FF"/>
+    </linearGradient>
+    <linearGradient id="accentBlue" x1="37" y1="38" x2="44" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2EA4FF"/>
+      <stop offset="1" stop-color="#0B5ECF"/>
+    </linearGradient>
+    <filter id="shadow" x="0" y="0" width="64" height="64" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#031438" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <g filter="url(#shadow)">
+    <path d="M32 8L54 16V28C54 43 43.5 53.5 32 57C20.5 53.5 10 43 10 28V16L32 8Z" fill="url(#outerShield)" stroke="#F8FBFF" stroke-width="1.5"/>
+    <path d="M32 15L48 20.8V28C48 39.4 40.3 47.7 32 50.8C23.7 47.7 16 39.4 16 28V20.8L32 15Z" fill="url(#innerShield)"/>
+    <path d="M43.2 54H25.8C24.3 54 23.2 52.4 24 51.1L32.7 36.3C33.5 34.9 35.5 34.9 36.3 36.3L45 51.1C45.8 52.4 44.7 54 43.2 54Z" fill="url(#warnGrad)" stroke="url(#warnBorder)" stroke-width="2"/>
+    <rect x="33.2" y="40.2" width="3.6" height="8.6" rx="1.8" fill="url(#accentBlue)" stroke="#14306D" stroke-width="0.8"/>
+    <circle cx="35" cy="51.2" r="2.4" fill="url(#accentBlue)" stroke="#14306D" stroke-width="0.8"/>
+  </g>
+</svg>

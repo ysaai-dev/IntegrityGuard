@@ -1,0 +1,12 @@
+<UserControl x:Class="IntegrityGuard.Desktop.Views.PlaceholderView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="32" Margin="0,0,16,24">
+        <StackPanel>
+            <TextBlock Text="{Binding Title}" FontSize="24" FontWeight="SemiBold" Foreground="#0F172A"/>
+            <TextBlock Text="{Binding Description}" Foreground="#64748B" Margin="0,12,0,0" TextWrapping="Wrap"/>
+            <TextBlock Text="This section will be implemented in a subsequent phase."
+                       Foreground="#94A3B8" Margin="0,16,0,0"/>
+        </StackPanel>
+    </Border>
+</UserControl>

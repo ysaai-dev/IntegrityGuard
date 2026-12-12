@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <g stroke="#1673E6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- matching three-column grid -->
+    <rect x="6.5" y="6.5" width="11" height="11" rx="1.75"/>
+    <path d="M10.17 6.5V17.5 M13.83 6.5V17.5 M6.5 10.17H17.5 M6.5 13.83H17.5"/>
+    <!-- arrows pointing inward to indicate collapse -->
+    <path d="M3.4 3.4L7.8 7.8 M4.6 7.8H7.8V4.6"/>
+    <path d="M20.6 3.4L16.2 7.8 M19.4 7.8H16.2V4.6"/>
+    <path d="M3.4 20.6L7.8 16.2 M4.6 16.2H7.8V19.4"/>
+    <path d="M20.6 20.6L16.2 16.2 M19.4 16.2H16.2V19.4"/>
+  </g>
+</svg>

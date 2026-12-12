@@ -1,0 +1,60 @@
+<Window x:Class="IntegrityGuard.Desktop.Views.AgentJobEditorDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:IntegrityGuard.Desktop.Controls"
+        Title="Scheduled job" Width="860" Height="620" MinWidth="640" MinHeight="440"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Background="#FFFFFF">
+    <Window.Resources><BooleanToVisibilityConverter x:Key="JobBoolVisibility"/></Window.Resources>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="20">
+        <StackPanel>
+            <Border Background="#EFF6FF" CornerRadius="6" Padding="12" Margin="0,0,0,14">
+                <TextBlock Text="Each job acts only on its selected folder. FTP downloads update local files but never replace the trusted baseline." Foreground="#1E3A8A" TextWrapping="Wrap"/>
+            </Border>                <Border BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="8" Padding="18" Margin="0,0,0,18">
+                    <StackPanel>
+                        <TextBlock Text="Job details" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,14"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="20"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Job name" FontWeight="SemiBold"/>
+                                <TextBox Text="{Binding JobName, UpdateSourceTrigger=PropertyChanged}" Padding="8" Margin="0,5,0,12"/>
+                                <TextBlock Text="Monitored folder" FontWeight="SemiBold"/>
+                                <ComboBox ItemsSource="{Binding JobFolders}" SelectedItem="{Binding JobFolder}" DisplayMemberPath="Name" Margin="0,5,0,8" MinHeight="34"/>
+                                <TextBlock Text="{Binding JobFolder.RootPath}" Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <TextBlock Text="Before scanning" FontWeight="SemiBold"/>
+                                <ComboBox ItemsSource="{Binding JobSources}" SelectedItem="{Binding JobSource}" Margin="0,5,0,8" MinHeight="34"/>
+                                <StackPanel Visibility="{Binding JobUsesFtp, Converter={StaticResource JobBoolVisibility}}" Margin="0,0,0,12">
+                                    <TextBlock Text="Saved FTP profile" FontWeight="SemiBold"/>
+                                    <ComboBox ItemsSource="{Binding JobFtpProfiles}" DisplayMemberPath="Name" SelectedValuePath="Id" SelectedValue="{Binding JobFtpProfileId}" MinHeight="34" Margin="0,5,0,10"/>
+                                    <TextBlock Text="Remote root (for example /wwwroot)"/>
+                                    <TextBox Text="{Binding JobRemotePath}" Padding="8" Margin="0,5,0,0"/>
+                                    <TextBlock Text="Manage credentials under Settings → Sources. Passwords are not stored in job definitions." TextWrapping="Wrap" Foreground="#64748B" Margin="0,6,0,0"/>
+                                </StackPanel>
+                                <TextBlock Text="{Binding JobSourceHint}" Foreground="#64748B" TextWrapping="Wrap"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <CheckBox Content="Run this job automatically" IsChecked="{Binding JobEnabled}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                <TextBlock Text="Runs at the schedule below while the computer is awake and the Agent is running. Leave off to run manually." Foreground="#64748B" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                                <Border Background="#EFF6FF" CornerRadius="6" Padding="10" Margin="0,0,0,14">
+                                    <TextBlock Text="{Binding JobScheduleSummary}" Foreground="#1E3A8A" TextWrapping="Wrap"/>
+                                </Border>
+                                <TextBlock Text="Schedule" FontWeight="SemiBold"/>
+                                <ComboBox IsEnabled="{Binding JobEnabled}" ItemsSource="{Binding JobSchedules}" SelectedItem="{Binding JobSchedule}" Margin="0,5,0,12" MinHeight="34"/>
+                                <WrapPanel Margin="0,0,0,12">
+                                    <StackPanel Margin="0,0,16,0"><TextBlock Text="Daily / weekday time"/><TextBox IsEnabled="{Binding JobTimeEnabled}" Text="{Binding JobTime, UpdateSourceTrigger=PropertyChanged}" Width="110" Padding="8" Margin="0,5,0,0" ToolTip="24-hour local time; used for Daily and Weekdays."/></StackPanel>
+                                    <StackPanel><TextBlock Text="Interval (hours)"/><TextBox IsEnabled="{Binding JobIntervalEnabled}" Text="{Binding JobInterval, UpdateSourceTrigger=PropertyChanged}" Width="110" Padding="8" Margin="0,5,0,0" ToolTip="Used for Every N hours; 1–168 hours."/></StackPanel>
+                                </WrapPanel>
+                                <CheckBox Content="Run this folder's selected security scanners" ToolTip="Choose scanners for this folder on Monitored Folders. Global scanner settings still control availability." IsChecked="{Binding JobSecurityScans}" Margin="0,0,0,12"/>
+                                <TextBlock Text="If download fails: skip scanning and record the failure. Use the existing trusted baseline; downloads never replace it." Foreground="#64748B" TextWrapping="Wrap"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding JobEditorMessage}" Foreground="#B45309" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                        <WrapPanel Margin="0,14,0,0">
+                            <controls:IconTextButton Label="Save job" IconSvgSource="pack://application:,,,/Assets/save_white.svg" Command="{Binding SaveJobCommand}" Margin="0,0,8,0"/>
+                            <controls:IconTextButton Label="Cancel" IsSecondary="True" Command="{Binding CancelJobCommand}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</Window>
