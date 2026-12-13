@@ -179,8 +179,18 @@
                 Visibility="{Binding ShowSetupGuidance, Converter={StaticResource BoolToVisibilityConverter}}">
             <StackPanel>
                 <TextBlock Text="{Binding SetupTitle}" FontSize="15" FontWeight="SemiBold" Foreground="#0F172A" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding SetupDescription}" Foreground="#334155" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                <TextBlock Text="{Binding SetupProgress}" FontSize="11" Foreground="#64748B" Margin="0,6,0,8" TextWrapping="Wrap"/>
+                <TextBox Style="{StaticResource SelectableDetailTextBox}" Text="{Binding SetupDescription, Mode=OneWay}" Foreground="#334155" Margin="0,4,0,0"/>
+                <StackPanel Visibility="{Binding ShowRegistrationLink, Converter={StaticResource BoolToVisibilityConverter}}" Margin="0,4,0,0">
+                    <TextBlock TextWrapping="Wrap">
+                        <Hyperlink Command="{Binding OpenRegistrationCommand}">Register for a free license</Hyperlink>
+                    </TextBlock>
+                    <TextBox Style="{StaticResource SelectableDetailTextBox}" Text="{Binding RegistrationLinkFeedback, Mode=OneWay}" Foreground="#92400E">
+                        <TextBox.Visibility>
+                            <Binding Path="RegistrationLinkFeedback" Converter="{StaticResource StringNotNullOrEmptyToVisibilityConverter}"/>
+                        </TextBox.Visibility>
+                    </TextBox>
+                </StackPanel>
+                <TextBox Style="{StaticResource SelectableDetailTextBox}" Text="{Binding SetupProgress, Mode=OneWay}" FontSize="11" Foreground="#64748B" Margin="0,6,0,8"/>
                 <WrapPanel>
                     <controls:IconTextButton Label="{Binding SetupActionLabel}" Command="{Binding ContinueSetupCommand}" HorizontalAlignment="Left" Margin="0,0,8,0"/>
                     <controls:IconTextButton Label="Scan for vulnerabilities" Command="{Binding ScanForVulnerabilitiesCommand}" IsSecondary="True"

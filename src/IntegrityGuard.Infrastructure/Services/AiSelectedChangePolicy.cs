@@ -43,7 +43,7 @@ public static class AiSelectedChangePolicy
         string? Value(string name) => context.Fields.FirstOrDefault(f => f.Name == name)?.Value;
     }
 
-    public static string Summary(AiFindingContext context, bool noReadableDiff = false)
+    public static string Summary(AiFindingContext context, bool noReadableDiff = false, bool fastModelUnavailable = false)
     {
         string? Value(string name) => context.Fields.FirstOrDefault(f => f.Name == name)?.Value;
         var label = Value("Relative path") is { } path ? $"Selected file: {path}" : "Selected file";
@@ -55,6 +55,8 @@ public static class AiSelectedChangePolicy
             lines.Add(review == "Expected" ? "This file is already marked expected. That records a review decision; it does not prove safety or replace the baseline." : $"Recorded review status: {review}.");
         if (noReadableDiff)
             lines.Add("There are no text edits available to explain in this attachment. Open View diff in Scan Results to check why, or review the deployment or edit history. [S1]");
+        else if (fastModelUnavailable && Value("Diff excerpt") is { } recordedDiff)
+            lines.Add("Included diff excerpt [S1]:\n" + recordedDiff + "\n\nThe selected model could not be verified for Fast analysis. Open System & models in Settings to choose a Fast-compatible model, or choose Deep Analysis if your model supports it.");
         else if (Value("Diff excerpt") is { } diff)
             lines.Add("The generated explanation could not be validated. Included diff evidence (not a model explanation):\n" + diff + "\nReview the full View diff and edit history before acting. [S1]");
         else lines.Add("The attachment contains metadata, not file contents or a diff. Use View diff and your edit/deployment history to inspect the actual edits. No files were changed by Ask yAI. [S1]");

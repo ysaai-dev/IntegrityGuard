@@ -231,6 +231,7 @@ public sealed class LocalAiAssistantService(HttpClient client, ILocalAiModelServ
             progress.Report(new("", false, sources, ImmediateGuidance:
                 "Available now: reviewed guidance / recorded facts. Model analysis is still preparing and may take several minutes.\n\n" + immediate));
         var decision = AiResponsePolicy.Decide(mode, retrievalQuestion, approvedFinding);
+        var allowSelectedFileFallback = defaultSelectedFileQuestion && mode == AiResponseMode.Auto;
         if (preferReviewedAnswers && mode == AiResponseMode.Auto && decision.Mode == AiResponseMode.Fast
             && approvedFinding is not { Fields.Count: > 0 })
             return knowledge is ProductKnowledgeService docs
@@ -266,6 +267,10 @@ public sealed class LocalAiAssistantService(HttpClient client, ILocalAiModelServ
                 show.EnsureSuccessStatusCode();
                 await show.Content.LoadIntoBufferAsync(2 * 1024 * 1024, checkTimeout.Token);
                 using var metadata = JsonDocument.Parse(await show.Content.ReadAsStringAsync(checkTimeout.Token));
+                if (allowSelectedFileFallback && !AiResponsePolicy.ReadCapabilities(metadata.RootElement).CanRequestFast)
+                    return new(AiSelectedChangePolicy.Summary(approvedFinding!, fastModelUnavailable: true), true, sources,
+                        ContextQuestion: retrievalQuestion, Mode: AiResponseMode.Fast, IsEvidenceSummary: true,
+                        Stage: "Selected file facts · local model not used");
                 _thinkingSupport[capabilityKey] = AiResponsePolicy.SelectThinking(metadata.RootElement, deep);
             }
             catch (Exception ex) when (ex is HttpRequestException or JsonException)

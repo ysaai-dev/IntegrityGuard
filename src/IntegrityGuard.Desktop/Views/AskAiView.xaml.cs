@@ -32,6 +32,19 @@ public partial class AskAiView : UserControl
 
     private AskAiAnswerWindow? _fullAnswer;
 
+    private void GitHubIssues_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
+    {
+        e.Handled = true;
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            MessageBox.Show("Open https://github.com/ysaai-dev/IntegrityGuard/issues in your browser.", "GitHub Issues", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
     private void OpenFullAnswer_Click(object sender, System.Windows.RoutedEventArgs e)
     {
         if (DataContext is not AskAiViewModel vm || string.IsNullOrWhiteSpace(vm.Answer)) return;

@@ -10,10 +10,13 @@ namespace IntegrityGuard.Desktop.ViewModels.Pages;
 public sealed partial class SettingsLicenseViewModel : ViewModelBase
 {
     private readonly ProductLicenseStore _store;
+    private readonly IExternalUriLauncherService _uriLauncher;
+    private const string RenewUrl = "https://integrityguard.ysaai.com/Renew";
 
-    public SettingsLicenseViewModel(ProductLicenseStore store)
+    public SettingsLicenseViewModel(ProductLicenseStore store, IExternalUriLauncherService uriLauncher)
     {
         _store = store;
+        _uriLauncher = uriLauncher;
         Refresh();
     }
 
@@ -23,13 +26,20 @@ public sealed partial class SettingsLicenseViewModel : ViewModelBase
     [ObservableProperty] private string _licenseText = string.Empty;
 
     partial void OnLicenseTextChanged(string value) => ActivateCommand.NotifyCanExecuteChanged();
+    public bool ShowRegistrationLinks => Status is "Not activated" or "Invalid";
+    partial void OnStatusChanged(string value) => OnPropertyChanged(nameof(ShowRegistrationLinks));
 
     [RelayCommand]
-    private void RenewLicense()
+    private void OpenRegistration() => OpenLicensePage(HelpAboutViewModel.RegisterUrl);
+
+    [RelayCommand]
+    private void RenewLicense() => OpenLicensePage(RenewUrl);
+
+    private void OpenLicensePage(string url)
     {
-        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://integrityguard.ysaai.com/Renew") { UseShellExecute = true }); }
+        try { _uriLauncher.OpenHttpsUri(url); }
         catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
-        { Feedback = "Open https://integrityguard.ysaai.com/Renew in your browser to renew your free license."; }
+        { Feedback = $"Could not open your browser. Visit {url}."; }
     }
 
     private bool CanActivate() => !string.IsNullOrWhiteSpace(LicenseText);
@@ -71,7 +81,7 @@ public sealed partial class SettingsLicenseViewModel : ViewModelBase
         Feedback = result.Status switch
         {
             "Expired" => ExpiredFeedback(result),
-            "Not activated" => LicenseWorkPolicy.RegistrationMessage,
+            "Not activated" => "Register for a free license, confirm your email, and paste the key below. You can use the same email to recover your key or request a renewal. Activate your license before adding a folder, creating a baseline, running a scan, or starting an Agent job.",
             _ => result.Message
         };
         Details = result.License is { } license

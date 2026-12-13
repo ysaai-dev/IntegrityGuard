@@ -64,6 +64,6 @@
                             DataContext="{Binding BaselinesPager}"
                             Margin="0,6,0,0"/>
 
-        <TextBlock Grid.Row="4" Text="{Binding StatusMessage}" Foreground="#64748B" Margin="0,12,0,0"/>
+        <TextBox Style="{StaticResource SelectableDetailTextBox}" Grid.Row="4" Text="{Binding StatusMessage, Mode=OneWay}" Foreground="#64748B" Margin="0,12,0,0"/>
     </Grid>
 </UserControl>

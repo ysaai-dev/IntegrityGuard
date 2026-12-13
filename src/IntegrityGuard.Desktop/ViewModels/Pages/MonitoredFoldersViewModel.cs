@@ -214,6 +214,32 @@ public sealed partial class MonitoredFoldersViewModel : ViewModelBase
     }
 
     [RelayCommand(CanExecute = nameof(CanActOnSelectedTarget))]
+    private async Task ManageExclusionsAsync()
+    {
+        if (SelectedTarget is not { } selected) return;
+
+        IsBusy = true;
+        try
+        {
+            var target = await _targetService.GetByIdAsync(selected.Id)
+                ?? throw new InvalidOperationException("This monitored folder no longer exists.");
+            var dialog = new FolderExclusionsDialog(target) { Owner = DialogOwnerHelper.GetDefaultOwner() };
+            if (dialog.ShowDialog() != true) return;
+
+            await _targetService.SetExclusionsAsync(target.Id, dialog.Patterns);
+            StatusMessage = $"Exclusions saved for '{target.Name}'.";
+        }
+        catch (Exception ex)
+        {
+            AppMessageBox.Show(ex.Message, "Manage exclusions", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanActOnSelectedTarget))]
     private async Task LinkSourceProfilesAsync()
     {
         if (SelectedTarget is null)
@@ -695,6 +721,7 @@ public sealed partial class MonitoredFoldersViewModel : ViewModelBase
         RemoveFolderCommand.NotifyCanExecuteChanged();
         OpenSelectedFolderCommand.NotifyCanExecuteChanged();
         LinkSourceProfilesCommand.NotifyCanExecuteChanged();
+        ManageExclusionsCommand.NotifyCanExecuteChanged();
         SyncFromFtpCommand.NotifyCanExecuteChanged();
         EnableSelectedFolderCommand.NotifyCanExecuteChanged();
         DisableSelectedFolderCommand.NotifyCanExecuteChanged();
@@ -711,6 +738,7 @@ public sealed partial class MonitoredFoldersViewModel : ViewModelBase
         RemoveFolderCommand.NotifyCanExecuteChanged();
         OpenSelectedFolderCommand.NotifyCanExecuteChanged();
         LinkSourceProfilesCommand.NotifyCanExecuteChanged();
+        ManageExclusionsCommand.NotifyCanExecuteChanged();
         SyncFromFtpCommand.NotifyCanExecuteChanged();
         EnableSelectedFolderCommand.NotifyCanExecuteChanged();
         DisableSelectedFolderCommand.NotifyCanExecuteChanged();
@@ -861,6 +889,7 @@ public sealed partial class MonitoredFoldersViewModel : ViewModelBase
         RemoveFolderCommand.NotifyCanExecuteChanged();
         OpenSelectedFolderCommand.NotifyCanExecuteChanged();
         LinkSourceProfilesCommand.NotifyCanExecuteChanged();
+        ManageExclusionsCommand.NotifyCanExecuteChanged();
         SyncFromFtpCommand.NotifyCanExecuteChanged();
         if (reviewBaseline)
         {

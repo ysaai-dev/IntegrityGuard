@@ -123,6 +123,9 @@
                     <TextBlock Style="{StaticResource SecurityMutedText}" Margin="0,4,0,0"
                                Text="{Binding TrivyMaintenanceMessage}"
                                Visibility="{Binding TrivyMaintenanceMessage, Converter={StaticResource StringNotNullOrEmptyToVisibilityConverter}}"/>
+                    <ProgressBar Height="4" Margin="0,6,0,0" IsIndeterminate="True"
+                                 AutomationProperties.Name="Trivy vulnerability database update in progress"
+                                 Visibility="{Binding IsTrivyUpdateBusy, Converter={StaticResource BoolToVisibilityConverter}}"/>
                 </StackPanel>
             </Border>
 

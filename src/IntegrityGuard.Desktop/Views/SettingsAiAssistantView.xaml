@@ -84,7 +84,7 @@
                                                      IconSvgSource="pack://application:,,,/Assets/update.svg" IsAccent="True" Margin="0,0,8,8"
                                                      Visibility="{Binding RuntimeAvailable, Converter={StaticResource BoolToVisibilityConverter}}"/>
                         </WrapPanel>
-                        <TextBlock Text="{Binding SetupStatus}" TextWrapping="Wrap" Foreground="#475569"
+                        <TextBox Style="{StaticResource SelectableDetailTextBox}" Text="{Binding SetupStatus, Mode=OneWay}" TextWrapping="Wrap" Foreground="#475569"
                                    AutomationProperties.LiveSetting="Polite" Margin="0,0,0,6"/>
                         <ProgressBar Value="{Binding DownloadPercent, Mode=OneWay}" Minimum="0" Maximum="100" Height="6" Margin="0,0,0,8"
                                      Visibility="{Binding IsDownloading, Converter={StaticResource BoolToVisibilityConverter}}"/>
@@ -175,7 +175,7 @@
                     </WrapPanel>
                     <TextBlock Text="Automatic uses Fast (think:false) when a model is needed. Deep Analysis is manually selected. Boolean Qwen controls are checked against the runtime; a request that returns unexpected thinking is stopped. Model size does not establish compatibility or code-fix quality. No model is switched automatically." Foreground="#475569" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,10"/>
                     <TextBlock Text="{Binding CompatibilityRecommendation}" Foreground="#475569" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,10"/>
-                    <TextBlock Text="{Binding ModelOperationStatus}" Foreground="#475569" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                    <TextBox Style="{StaticResource SelectableDetailTextBox}" Text="{Binding ModelOperationStatus, Mode=OneWay}" Foreground="#475569" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
                     <ProgressBar Minimum="0" Maximum="100" Value="{Binding ModelDownloadPercent}" Height="6" Margin="0,10,0,0"
                                  Visibility="{Binding IsModelDownloading, Converter={StaticResource BoolToVisibilityConverter}}"/>
                     <Expander Header="Installed models — choose the model to use below" IsExpanded="True" Margin="0,12,0,0">

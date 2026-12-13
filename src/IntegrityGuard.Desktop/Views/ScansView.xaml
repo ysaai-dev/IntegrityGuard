@@ -249,6 +249,6 @@
                             Margin="0,6,0,0"/>
         </StackPanel>
 
-        <TextBlock Grid.Row="8" Text="{Binding StatusMessage}" Foreground="#64748B" Margin="0,12,0,0" TextWrapping="Wrap"/>
+        <TextBox Style="{StaticResource SelectableDetailTextBox}" Grid.Row="8" Text="{Binding StatusMessage, Mode=OneWay}" Foreground="#64748B" Margin="0,12,0,0" TextWrapping="Wrap"/>
     </Grid>
 </UserControl>

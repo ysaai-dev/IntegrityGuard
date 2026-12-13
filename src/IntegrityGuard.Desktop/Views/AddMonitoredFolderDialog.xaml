@@ -51,9 +51,12 @@
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
-            <controls:FieldLabelWithHelp Grid.Row="0"
-                                       Label="Additional exclusions (one per line)"
-                                       HelpTopicKey="{x:Static help:FieldHelpTopics.MonitoredFolderExclusions}"/>
+            <StackPanel Grid.Row="0" Margin="0,0,0,6">
+                <controls:FieldLabelWithHelp Label="Additional exclusions (one per line)"
+                                             HelpTopicKey="{x:Static help:FieldHelpTopics.MonitoredFolderExclusions}"/>
+                <TextBlock Text="Default exclusions include *.log and *.tmp. To view or change the full list after adding the folder, choose Actions → Manage exclusions."
+                           Foreground="#475569" TextWrapping="Wrap"/>
+            </StackPanel>
             <TextBox Grid.Row="1" x:Name="ExclusionsTextBox" AcceptsReturn="True" TextWrapping="Wrap"
                      MinHeight="80" VerticalAlignment="Stretch" Padding="8" VerticalScrollBarVisibility="Auto"/>
         </Grid>

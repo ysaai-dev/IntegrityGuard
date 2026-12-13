@@ -19,6 +19,7 @@ public sealed partial class DashboardViewModel : ViewModelBase
     private readonly VulnerabilitiesNavigationState _vulnerabilitiesNavigationState;
     private readonly ScanNavigationState _scanNavigationState;
     private readonly ProductLicenseStore _licenseStore;
+    private readonly IExternalUriLauncherService _uriLauncher;
     private string? _setupTargetPath;
     private bool _licenseBlocksNewWork;
 
@@ -27,13 +28,15 @@ public sealed partial class DashboardViewModel : ViewModelBase
         INavigationService navigationService,
         VulnerabilitiesNavigationState vulnerabilitiesNavigationState,
         ScanNavigationState scanNavigationState,
-        ProductLicenseStore licenseStore)
+        ProductLicenseStore licenseStore,
+        IExternalUriLauncherService uriLauncher)
     {
         _dashboardService = dashboardService;
         _navigationService = navigationService;
         _vulnerabilitiesNavigationState = vulnerabilitiesNavigationState;
         _scanNavigationState = scanNavigationState;
         _licenseStore = licenseStore;
+        _uriLauncher = uriLauncher;
         RecentChangesPager.PageChanged += () => GridPaginationApplier.Apply(RecentActivity, _filteredRecentActivity, RecentChangesPager);
         _ = LoadAsync();
     }
@@ -105,6 +108,22 @@ public sealed partial class DashboardViewModel : ViewModelBase
     [ObservableProperty] private bool _showSetupGuidance;
     [ObservableProperty] private string _setupTitle = string.Empty;
     [ObservableProperty] private string _setupDescription = string.Empty;
+    [ObservableProperty] private bool _showRegistrationLink;
+    [ObservableProperty] private string _registrationLinkFeedback = string.Empty;
+
+    [RelayCommand]
+    private void OpenRegistration()
+    {
+        try
+        {
+            _uriLauncher.OpenHttpsUri(HelpAboutViewModel.RegisterUrl);
+            RegistrationLinkFeedback = string.Empty;
+        }
+        catch (Exception)
+        {
+            RegistrationLinkFeedback = $"Could not open your browser. Visit {HelpAboutViewModel.RegisterUrl}.";
+        }
+    }
     [ObservableProperty] private string _setupProgress = string.Empty;
     [ObservableProperty] private string _setupActionLabel = string.Empty;
 
@@ -218,16 +237,17 @@ public sealed partial class DashboardViewModel : ViewModelBase
     {
         var license = ReadLicenseStatus();
         _licenseBlocksNewWork = !LicenseWorkPolicy.Decide(license, DateTime.UtcNow).AllowNewWork;
+        ShowRegistrationLink = _licenseBlocksNewWork && (license.Status is "Not activated" or "Invalid");
         OnPropertyChanged(nameof(ShowSetupVulnerabilityScan));
         if (_licenseBlocksNewWork)
         {
             ShowSetupGuidance = true;
             _setupTargetPath = null;
             SetupProgress = "A valid license is required before adding a folder, creating a baseline, or running a scan.";
-            if (license.Status is "Not activated" or "Invalid")
+            if (ShowRegistrationLink)
             {
                 SetupTitle = "IntegrityGuard is free";
-                SetupDescription = "Register at https://integrityguard.ysaai.com/Register and confirm the link in your email. Paste the license key you receive into Settings → License, then choose Activate license. Use Renew free license in Settings → License when your key is due for renewal. After activation, this button adds your first folder.";
+                SetupDescription = "Register for a free license and confirm the link in your email. Paste the key into Settings → License, then choose Activate license. Use Renew free license in Settings → License when your key is due for renewal.";
                 SetupActionLabel = "Activate your free license";
             }
             else

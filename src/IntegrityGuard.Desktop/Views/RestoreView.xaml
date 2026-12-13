@@ -517,7 +517,7 @@
             </Grid.RowDefinitions>
             <TextBlock Text="{Binding FooterSummary}" Foreground="#64748B" FontSize="12"
                        Visibility="{Binding IsRestorePageChromeVisible, Converter={StaticResource BoolToVisibilityConverter}}"/>
-            <TextBlock Grid.Row="1" Text="{Binding StatusMessage}" Foreground="#64748B" FontSize="12"
+            <TextBox Style="{StaticResource SelectableDetailTextBox}" Grid.Row="1" Text="{Binding StatusMessage, Mode=OneWay}" Foreground="#64748B" FontSize="12"
                        TextWrapping="Wrap" Margin="0,4,0,0"/>
         </Grid>
     </Grid>

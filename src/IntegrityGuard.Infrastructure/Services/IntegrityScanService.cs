@@ -17,8 +17,10 @@ public sealed class IntegrityScanService(
     IAuditService auditService,
     ISecurityScanOrchestrator securityScanOrchestrator,
     ILogger<IntegrityScanService> logger,
-    ILicenseWorkGate? licenseWork = null) : IIntegrityScanService
+    ILicenseWorkGate? licenseWork = null,
+    IExclusionService? exclusionService = null) : IIntegrityScanService
 {
+    private readonly IExclusionService _exclusionService = exclusionService ?? new ExclusionService();
     public async Task SetChangesReviewedAsync(IReadOnlyList<Guid> changeIds, bool expected, CancellationToken cancellationToken = default)
     {
         var ids = changeIds.Distinct().ToList();
@@ -133,7 +135,9 @@ public sealed class IntegrityScanService(
                 currentFiles[metadata.RelativePath] = metadata;
             }
 
-            var baselineByPath = baseline.Files.ToDictionary(f => f.RelativePath, StringComparer.OrdinalIgnoreCase);
+            var baselineByPath = baseline.Files
+                .Where(f => !_exclusionService.IsExcluded(f.RelativePath, exclusionPatterns))
+                .ToDictionary(f => f.RelativePath, StringComparer.OrdinalIgnoreCase);
             // Enumeration errors can cover a file or an entire subtree. Missing entries then
             // provide no evidence of deletion/rename; compare only paths actually observed.
             var comparableBaseline = errorCount == 0 ? baselineByPath : baselineByPath

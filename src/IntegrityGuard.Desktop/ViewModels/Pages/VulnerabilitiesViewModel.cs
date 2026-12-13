@@ -436,6 +436,9 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
     [ObservableProperty] private int _selectedVulnerabilityTab;
     [ObservableProperty] private string _lastScanOutcome = string.Empty;
     [ObservableProperty] private bool _isFolderScanRunning;
+    [ObservableProperty] private bool _isLoadingScannerChoices;
+    [ObservableProperty] private bool _isLoadingSavedFindings;
+    [ObservableProperty] private bool _hasLoadedSavedFindings;
     private Guid? _lastCompletedSecurityScanId;
     public bool IsBrowsingFindings => SelectedVulnerabilityTab == 0;
     public bool IsScanningFolder => SelectedVulnerabilityTab == 1;
@@ -676,7 +679,7 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
     }
 
     [RelayCommand]
-    private async Task RefreshAsync() => await LoadAsync();
+    private async Task RefreshAsync() => await LoadAsync(forceScannerRefresh: true);
 
     [RelayCommand(CanExecute = nameof(CanExportFindings))]
     private void ExportFindingsPdf()
@@ -1250,11 +1253,21 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
         }
     }
 
-    private async Task LoadAsync()
+    private async Task LoadAsync(bool forceScannerRefresh = false)
     {
+        Task scannerRefresh = Task.CompletedTask;
         try
         {
             IsBusy = true;
+            IsLoadingSavedFindings = true;
+            var cachedStatuses = _vulnerabilitiesNavigationState.LastScannerStatuses;
+            IsLoadingScannerChoices = cachedStatuses is null || forceScannerRefresh;
+            if (cachedStatuses is not null && RerunScannerOptions.Count == 0)
+                ApplyRerunScannerOptions(cachedStatuses);
+            if (_vulnerabilitiesNavigationState.PendingScanTargetId.HasValue)
+                SelectedVulnerabilityTab = 1;
+            if (forceScannerRefresh || _vulnerabilitiesNavigationState.ScannerStatusesNeedRefresh)
+                scannerRefresh = RefreshCachedScannerChoicesAsync();
 
             var filters = await _findingService.GetScanFiltersAsync();
             ScanFilters.Clear();
@@ -1281,13 +1294,16 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
                 SelectedVulnerabilityTab = 1;
             }
 
-            await LoadRerunScannerOptionsAsync();
-
-            await RefreshCorrelationsAsync();
-
             _severitySelectionFromNavigation = _vulnerabilitiesNavigationState.TakePendingSeverityFilter();
 
             await LoadFindingsAsync();
+            IsLoadingSavedFindings = false;
+
+            if (ScanFilters.Any(filter => filter.ScanId.HasValue))
+            {
+                await RefreshCorrelationsAsync();
+                await LoadFindingsAsync();
+            }
         }
         catch (Exception ex)
         {
@@ -1295,16 +1311,35 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
         }
         finally
         {
+            IsLoadingSavedFindings = false;
             IsBusy = false;
+        }
+
+        await scannerRefresh;
+    }
+
+    private async Task RefreshCachedScannerChoicesAsync()
+    {
+        try
+        {
+            var statuses = await _vulnerabilitiesNavigationState.RefreshScannerStatusesAsync(_scannerDiscoveryService);
+            ApplyRerunScannerOptions(statuses);
+        }
+        catch (Exception ex)
+        {
+            if (!IsBusy) StatusMessage = $"Could not refresh scanner availability. Use Refresh to try again. {ex.Message}";
+        }
+        finally
+        {
+            IsLoadingScannerChoices = false;
         }
     }
 
-    private async Task LoadRerunScannerOptionsAsync()
+    private void ApplyRerunScannerOptions(IReadOnlyList<ScannerStatusItem> statuses)
     {
         foreach (var option in RerunScannerOptions.Where(option => option.IsEnabled))
             _scannerSelections[option.ScannerName] = option.IsSelected;
 
-        var statuses = await _scannerDiscoveryService.GetScannerStatusesAsync();
         RerunScannerOptions.Clear();
 
         foreach (var status in statuses.OrderBy(s => s.Name, StringComparer.OrdinalIgnoreCase))
@@ -1408,6 +1443,7 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
             ApplyFindingsFilters();
 
             HasFindings = _allFindings.Count > 0;
+            HasLoadedSavedFindings = true;
             UpdateFindingsSummary();
             NotifySummarySeverityFilterActiveChanged();
             ToggleSeveritySummaryFilterCommand.NotifyCanExecuteChanged();
@@ -1416,6 +1452,7 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
         catch (Exception ex)
         {
             StatusMessage = ex.Message;
+            HasLoadedSavedFindings = false;
             HasFindings = false;
             ShowFindingsSummary = false;
             SummaryFilterNote = string.Empty;

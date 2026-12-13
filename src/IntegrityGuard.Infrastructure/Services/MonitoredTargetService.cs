@@ -106,6 +106,38 @@ public sealed class MonitoredTargetService(
         return target;
     }
 
+    public async Task SetExclusionsAsync(Guid id, IReadOnlyList<string> patterns, CancellationToken cancellationToken = default)
+    {
+        var requested = patterns.Select(p => p.Trim().Replace('\\', '/'))
+            .Where(p => p.Length > 0).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (requested.Any(p => p.Length > 512))
+            throw new ArgumentException("Each exclusion must be 512 characters or fewer.");
+
+        var target = await GetByIdAsync(id, cancellationToken)
+            ?? throw new KeyNotFoundException("This monitored folder no longer exists.");
+        var current = target.ExclusionPatterns.Where(p => p.IsEnabled)
+            .Select(p => p.Pattern.Replace('\\', '/'));
+        if (requested.SetEquals(current)) return;
+
+        foreach (var entry in target.ExclusionPatterns.OrderByDescending(p => p.IsDefault))
+            entry.IsEnabled = requested.Remove(entry.Pattern.Replace('\\', '/'));
+
+        foreach (var pattern in requested)
+        {
+            dbContext.ExclusionPatterns.Add(new ExclusionPattern
+            {
+                Id = Guid.NewGuid(),
+                MonitoredTargetId = id,
+                Pattern = pattern,
+                Type = pattern.Contains('*') ? ExclusionType.FilePattern : ExclusionType.Directory
+            });
+        }
+
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await auditService.RecordAsync(AuditEventType.SettingsChanged, nameof(MonitoredTarget), id,
+            $"Updated exclusions for '{target.Name}'. Baseline unchanged.", cancellationToken: cancellationToken);
+    }
+
     public async Task SetEnabledAsync(Guid id, bool isEnabled, CancellationToken cancellationToken = default)
     {
         var target = await dbContext.MonitoredTargets.FindAsync([id], cancellationToken)

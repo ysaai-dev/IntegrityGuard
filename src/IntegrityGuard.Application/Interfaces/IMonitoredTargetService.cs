@@ -9,6 +9,7 @@ public interface IMonitoredTargetService
     Task<MonitoredTarget?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
     Task<MonitoredTarget> AddAsync(AddMonitoredTargetRequest request, CancellationToken cancellationToken = default);
     Task SetEnabledAsync(Guid id, bool isEnabled, CancellationToken cancellationToken = default);
+    Task SetExclusionsAsync(Guid id, IReadOnlyList<string> patterns, CancellationToken cancellationToken = default);
     Task SetIncludeInScheduledScansAsync(Guid id, bool includeInScheduledScans, CancellationToken cancellationToken = default);
     Task RemoveAsync(Guid id, CancellationToken cancellationToken = default);
 }

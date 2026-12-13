@@ -53,7 +53,7 @@
     <controls:IconTextButton Label="Save email settings" IconSvgSource="pack://application:,,,/Assets/save_white.svg" Command="{Binding SaveCommand}" Margin="0,0,12,8"/>
     <controls:IconTextButton Label="Send test email" IconSvgSource="pack://application:,,,/Assets/send_email.svg" IsSecondary="True" Command="{Binding SendTestCommand}" Margin="0,0,0,8" ToolTip="Uses the saved provider, settings and recipients, even when notifications are off. Save changes first."/>
    </WrapPanel>
-   <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" Foreground="#334155" Margin="0,8,0,0"/>
+   <TextBox Style="{StaticResource SelectableDetailTextBox}" Text="{Binding StatusMessage, Mode=OneWay}" TextWrapping="Wrap" Foreground="#334155" Margin="0,8,0,0"/>
    <Expander Header="Credential storage and Agent access" Margin="0,16,0,0"><TextBlock Text="Saving shared email settings requires administrator approval. Credentials are encrypted and access is restricted to the configuring user and LocalSystem Agent; custom service accounts need separate access." TextWrapping="Wrap" Foreground="#64748B" Margin="0,8,0,0"/></Expander>
   </StackPanel>
  </ScrollViewer>

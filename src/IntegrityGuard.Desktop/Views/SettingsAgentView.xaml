@@ -112,7 +112,7 @@
                         <Run Text=" — Windows asks for approval when you save a job or select Run job now. Scheduled runs happen automatically."/>
                     </TextBlock>
                 </Border>
-                <TextBlock Text="{Binding JobsMessage}" TextWrapping="Wrap" Foreground="#64748B" FontSize="12" Margin="0,0,0,12"/>
+                <TextBox Style="{StaticResource SelectableDetailTextBox}" Text="{Binding JobsMessage, Mode=OneWay}" TextWrapping="Wrap" Foreground="#64748B" FontSize="12" Margin="0,0,0,12"/>
                 <Border Visibility="{Binding HasJobConflicts, Converter={StaticResource AgentBoolToVisibility}}"
                         Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,12">
                     <TextBlock Text="Some folders have duplicate jobs. Keep the job you want and remove the extra one. Jobs for those folders will not run until the duplicate is resolved."

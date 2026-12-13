@@ -293,11 +293,11 @@ A: Ask yAI model replies are read-only suggestions. The app also offers explicit
 ## Report a bug, submit an issue or contact support
 
 Q: Where do I submit a bug? How do I report an error or request help?
-A: Use the IntegrityGuard support form at https://integrityguard.ysaai.com/Support.
+A: Report bugs and request features on GitHub Issues (https://github.com/ysaai-dev/IntegrityGuard/issues). Issues are public. For account or license help, use the IntegrityGuard support form (https://integrityguard.ysaai.com/Support).
 1. Enter your name and reply email, a short subject describing the issue, and the message.
 2. Include your IntegrityGuard version (Help → About), the page/action, steps to reproduce, what you expected and what happened. Include the exact error text and a redacted screenshot if useful; the form's message field accepts a description, not a file attachment.
 3. Choose Open ticket and keep the reference number sent by email. Reply to that confirmation with the ticket number to add details.
-Do not include passwords, API tokens, license keys, private source files or unredacted customer logs. Ask yAI can explain this process but cannot submit the ticket or inspect your computer. This support form also accepts product questions and feature requests; do not invent a public GitHub issue tracker or an in-app Submit bug button. If the site is unavailable, retain the non-sensitive reproduction notes and try again later.
+Do not include passwords, API tokens, license keys, private source files or unredacted customer logs. Ask yAI can explain this process but cannot submit the ticket or inspect your computer. The support form also accepts product questions. If the site is unavailable, retain the non-sensitive reproduction notes and try again later.
 
 ## Start or install the Windows Agent service
 

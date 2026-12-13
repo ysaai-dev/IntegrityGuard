@@ -47,7 +47,7 @@
                                          Command="{Binding GenerateReportCommand}"
                                          ToolTip="Build an HTML report for the selected scan (includes changes and security findings)."/>
             </StackPanel>
-            <TextBlock Text="{Binding StatusMessage}" Foreground="#64748B" Margin="0,0,0,8" TextWrapping="Wrap"/>
+            <TextBox Style="{StaticResource SelectableDetailTextBox}" Text="{Binding StatusMessage, Mode=OneWay}" Foreground="#64748B" Margin="0,0,0,8" TextWrapping="Wrap"/>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                 <TextBlock Text="Target:" VerticalAlignment="Center" Foreground="#64748B" Margin="0,0,8,0"/>
                 <ComboBox Width="280"
