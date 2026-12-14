@@ -8,7 +8,7 @@ namespace IntegrityGuard.Desktop.Views;
 public partial class FtpProfileEditorDialog : Window
 {
     private readonly ISourceProfileService _sourceProfileService;
-    private readonly Guid? _profileId;
+    private Guid? _profileId;
 
     public FtpProfileEditorDialog(ISourceProfileService sourceProfileService, Guid? profileId)
     {
@@ -48,6 +48,7 @@ public partial class FtpProfileEditorDialog : Window
 
     private async void Save_Click(object sender, RoutedEventArgs e)
     {
+        SaveButton.IsEnabled = false;
         try
         {
             if (!int.TryParse(PortTextBox.Text, out var port))
@@ -58,18 +59,34 @@ public partial class FtpProfileEditorDialog : Window
             var exclusions = ExclusionsTextBox.Text
                 .Split(['\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
-            await _sourceProfileService.SaveFtpProfileAsync(new SaveFtpProfileRequest
+            var password = PasswordBox.Password;
+            var saveForAgent = SaveForAgentCheckBox.IsChecked == true;
+            if (saveForAgent && string.IsNullOrEmpty(password))
+                throw new InvalidOperationException("Re-enter the FTP password to save it for the Windows Agent.");
+
+            var profile = await _sourceProfileService.SaveFtpProfileAsync(new SaveFtpProfileRequest
             {
                 Id = _profileId,
                 Name = NameTextBox.Text,
                 Host = HostTextBox.Text,
                 Port = port,
                 Username = UsernameTextBox.Text,
-                Password = string.IsNullOrEmpty(PasswordBox.Password) ? null : PasswordBox.Password,
+                Password = string.IsNullOrEmpty(password) ? null : password,
                 UsePassive = PassiveCheckBox.IsChecked == true,
                 UseFtps = FtpsCheckBox.IsChecked == true,
                 DownloadExclusions = exclusions
             });
+            _profileId = profile.Id;
+            if (saveForAgent)
+            {
+                try { await AgentSettingsControl.SaveAgentFtpPasswordAsync(profile.Id, profile.AgentCredentialBinding, password); }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or System.Security.Cryptography.CryptographicException)
+                {
+                    AppMessageBox.Show("The FTP profile was saved for Desktop. Windows Agent access was not saved. Approve the administrator prompt and try again.",
+                        "FTP profile", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    return;
+                }
+            }
 
             DialogResult = true;
             Close();
@@ -78,5 +95,6 @@ public partial class FtpProfileEditorDialog : Window
         {
             AppMessageBox.Show(ex.Message, "FTP profile", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
+        finally { SaveButton.IsEnabled = true; }
     }
 }

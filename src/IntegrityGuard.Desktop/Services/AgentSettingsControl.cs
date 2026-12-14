@@ -4,6 +4,8 @@ using System.Text.Json;
 using IntegrityGuard.Application.Options;
 using IntegrityGuard.Application.Models;
 using IntegrityGuard.Infrastructure.Services;
+using IntegrityGuard.Infrastructure.Security;
+using System.Security.Cryptography;
 
 namespace IntegrityGuard.Desktop.Services;
 
@@ -47,6 +49,23 @@ public static class AgentSettingsControl
         if (process.ExitCode != 0) throw new InvalidOperationException("Job operation was not completed.");
     }
     private sealed record EmailSavePayload(EmailNotificationSettings Settings, string DataDirectory);
+    private sealed record FtpCredentialPayload(Guid ProfileId, string Binding, string Password);
+
+    public static async Task SaveAgentFtpPasswordAsync(Guid profileId, string binding, string password)
+    {
+        var start = new ProcessStartInfo(Environment.ProcessPath!) { UseShellExecute = true, Verb = "runas" };
+        start.ArgumentList.Add("--agent-control");
+        start.ArgumentList.Add("save-ftp-credential");
+        var payload = JsonSerializer.SerializeToUtf8Bytes(new FtpCredentialPayload(profileId, binding, password));
+        try
+        {
+            start.ArgumentList.Add(Convert.ToBase64String(ProtectedData.Protect(payload, null, DataProtectionScope.CurrentUser)));
+        }
+        finally { CryptographicOperations.ZeroMemory(payload); }
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not open the Agent FTP settings helper.");
+        await process.WaitForExitAsync();
+        if (process.ExitCode != 0) throw new InvalidOperationException("The password was not saved for the Windows Agent.");
+    }
 
     public static async Task SaveEmailAsync(EmailNotificationSettings settings, string dataDirectory)
     {
@@ -74,6 +93,17 @@ public static class AgentSettingsControl
             if (!System.IO.Path.IsPathFullyQualified(payload.DataDirectory)) throw new ArgumentException("Invalid application data directory.");
             payload.Settings.ReaderSid = System.Security.Principal.WindowsIdentity.GetCurrent().User!.Value;
             new EmailSettingsStore(Microsoft.Extensions.Options.Options.Create(new IntegrityGuardOptions { DataDirectory = payload.DataDirectory })).Save(payload.Settings);
+        }
+        else if (args.Length == 3 && args[1] == "save-ftp-credential")
+        {
+            var decoded = ProtectedData.Unprotect(Convert.FromBase64String(args[2]), null, DataProtectionScope.CurrentUser);
+            try
+            {
+                var payload = JsonSerializer.Deserialize<FtpCredentialPayload>(decoded)
+                    ?? throw new ArgumentException("Invalid Agent FTP settings.");
+                AgentFtpCredentialStore.Save(payload.ProfileId, payload.Binding, payload.Password);
+            }
+            finally { CryptographicOperations.ZeroMemory(decoded); }
         }
         else if (args.Length == 3 && args[1] == "save-jobs")
             new AgentJobStore(store.DirectoryPath).Save(JsonSerializer.Deserialize<List<AgentJob>>(Encoding.UTF8.GetString(Convert.FromBase64String(args[2]))) ?? throw new ArgumentException("Invalid jobs."));

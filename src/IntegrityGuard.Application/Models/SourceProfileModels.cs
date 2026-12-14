@@ -20,6 +20,7 @@ public sealed class FtpProfileDetails
     public int Port { get; init; }
     public required string Username { get; init; }
     public bool HasStoredPassword { get; init; }
+    public string AgentCredentialBinding { get; init; } = "";
     public bool UsePassive { get; init; }
     public bool UseFtps { get; init; }
     public IReadOnlyList<string> DownloadExclusions { get; init; } = [];

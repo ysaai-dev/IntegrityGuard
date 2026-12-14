@@ -2,7 +2,9 @@ using IntegrityGuard.Application.Interfaces;
 using IntegrityGuard.Application.Models;
 using IntegrityGuard.Domain.Entities;
 using IntegrityGuard.Infrastructure.Data;
+using IntegrityGuard.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
+using System.Security.Principal;
 
 namespace IntegrityGuard.Infrastructure.Services;
 
@@ -319,10 +321,20 @@ public sealed class SourceProfileService(
             Host = profile.Host,
             Port = profile.Port,
             Username = profile.Username,
-            Password = secretProtector.Unprotect(profile.ProtectedPassword),
+            Password = ReadFtpPassword(profile),
             UsePassive = profile.UsePassive,
             UseFtps = profile.UseFtps
         };
+
+    private string ReadFtpPassword(FtpConnectionProfile profile)
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            using var identity = WindowsIdentity.GetCurrent();
+            if (identity.IsSystem) return AgentFtpCredentialStore.Read(profile);
+        }
+        return secretProtector.Unprotect(profile.ProtectedPassword);
+    }
 
     private static FtpProfileDetails MapFtpDetails(FtpConnectionProfile profile) =>
         new()
@@ -333,6 +345,7 @@ public sealed class SourceProfileService(
             Port = profile.Port,
             Username = profile.Username,
             HasStoredPassword = !string.IsNullOrEmpty(profile.ProtectedPassword),
+            AgentCredentialBinding = AgentFtpCredentialStore.Binding(profile),
             UsePassive = profile.UsePassive,
             UseFtps = profile.UseFtps,
             DownloadExclusions = SplitLines(profile.DownloadExclusions)
