@@ -1,6 +1,7 @@
 using IntegrityGuard.Application.Interfaces;
 using IntegrityGuard.Application.Models;
 using IntegrityGuard.Application.Options;
+using IntegrityGuard.Application.Services;
 using IntegrityGuard.Domain.Entities;
 using IntegrityGuard.Domain.Enums;
 using IntegrityGuard.Infrastructure.Data;
@@ -48,6 +49,10 @@ public sealed class MonitoredTargetService(
             throw new InvalidOperationException("Cannot monitor the IntegrityGuard application data directory.");
         }
 
+        if (request.FtpProfileId is Guid ftpProfileId &&
+            !await dbContext.FtpConnectionProfiles.AnyAsync(profile => profile.Id == ftpProfileId, cancellationToken))
+            throw new KeyNotFoundException("The FTP profile no longer exists. Select an existing profile and try again.");
+
         var target = new MonitoredTarget
         {
             Id = Guid.NewGuid(),
@@ -56,6 +61,10 @@ public sealed class MonitoredTargetService(
             IsEnabled = true,
             IncludeInScheduledScans = true,
             StoreBaselineCopies = request.StoreBaselineCopies,
+            FtpProfileId = request.FtpProfileId,
+            FtpRemoteRootPath = request.FtpProfileId.HasValue
+                ? FtpPathHelper.NormalizeRemotePath(request.FtpRemoteRootPath ?? "/")
+                : null,
             CreatedUtc = DateTime.UtcNow
         };
 
@@ -104,6 +113,23 @@ public sealed class MonitoredTargetService(
             cancellationToken: cancellationToken);
 
         return target;
+    }
+
+    public async Task RenameAsync(Guid id, string name, CancellationToken cancellationToken = default)
+    {
+        name = name.Trim();
+        if (name.Length is 0 or > 256)
+            throw new ArgumentException("Enter a display name using 1 to 256 characters.", nameof(name));
+
+        var target = await dbContext.MonitoredTargets.FirstOrDefaultAsync(t => t.Id == id, cancellationToken)
+            ?? throw new KeyNotFoundException("This monitored folder no longer exists.");
+        if (target.Name == name) return;
+
+        var previousName = target.Name;
+        target.Name = name;
+        await dbContext.SaveChangesAsync(cancellationToken);
+        await auditService.RecordAsync(AuditEventType.SettingsChanged, nameof(MonitoredTarget), id,
+            $"Renamed monitored folder '{previousName}' to '{name}'.", cancellationToken: cancellationToken);
     }
 
     public async Task SetExclusionsAsync(Guid id, IReadOnlyList<string> patterns, CancellationToken cancellationToken = default)

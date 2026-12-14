@@ -237,7 +237,7 @@ public sealed class FtpProfileRowViewModel(FtpProfileListItem item)
     public string Host { get; } = item.Host;
     public string Username { get; } = item.Username;
     public int LinkedSiteCount { get; } = item.LinkedSiteCount;
-    public string Summary => $"{Host} Â· {Username} Â· {LinkedSiteCount} site(s)";
+    public string Summary => $"{Host} \u00B7 {Username} \u00B7 {LinkedSiteCount} site(s)";
 }
 
 public sealed class GitHubProfileRowViewModel(GitHubProfileListItem item)
@@ -247,5 +247,5 @@ public sealed class GitHubProfileRowViewModel(GitHubProfileListItem item)
     public string RepositoryUrl { get; } = item.RepositoryUrl;
     public string Branch { get; } = item.Branch;
     public int LinkedSiteCount { get; } = item.LinkedSiteCount;
-    public string Summary => $"{RepositoryUrl} ({Branch}) Â· {LinkedSiteCount} site(s)";
+    public string Summary => $"{RepositoryUrl} ({Branch}) \u00B7 {LinkedSiteCount} site(s)";
 }

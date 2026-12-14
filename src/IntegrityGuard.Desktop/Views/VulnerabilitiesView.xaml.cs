@@ -118,6 +118,12 @@ public partial class VulnerabilitiesView : UserControl
             column.SortDirection = directions.TryGetValue(column.SortMemberPath, out var direction) ? direction : null;
     }
 
+    private void FindingsGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (DataContext is VulnerabilitiesViewModel vm)
+            vm.MarkFalsePositivesCommand.NotifyCanExecuteChanged();
+    }
+
     private void FindingsGrid_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (!IntegrityGuard.Desktop.Helpers.GridRowInteraction.IsDataRow(sender, e.OriginalSource)) return;

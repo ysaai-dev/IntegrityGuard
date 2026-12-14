@@ -39,10 +39,16 @@
                                 </Border>
                                 <TextBlock Text="Schedule" FontWeight="SemiBold"/>
                                 <ComboBox IsEnabled="{Binding JobEnabled}" ItemsSource="{Binding JobSchedules}" SelectedItem="{Binding JobSchedule}" Margin="0,5,0,12" MinHeight="34"/>
-                                <WrapPanel Margin="0,0,0,12">
-                                    <StackPanel Margin="0,0,16,0"><TextBlock Text="Daily / weekday time"/><TextBox IsEnabled="{Binding JobTimeEnabled}" Text="{Binding JobTime, UpdateSourceTrigger=PropertyChanged}" Width="110" Padding="8" Margin="0,5,0,0" ToolTip="24-hour local time; used for Daily and Weekdays."/></StackPanel>
-                                    <StackPanel><TextBlock Text="Interval (hours)"/><TextBox IsEnabled="{Binding JobIntervalEnabled}" Text="{Binding JobInterval, UpdateSourceTrigger=PropertyChanged}" Width="110" Padding="8" Margin="0,5,0,0" ToolTip="Used for Every N hours; 1–168 hours."/></StackPanel>
-                                </WrapPanel>
+                                <StackPanel Margin="0,0,0,12" Visibility="{Binding ShowJobTime, Converter={StaticResource JobBoolVisibility}}">
+                                    <Label Content="_Time of day (24-hour)" Target="{Binding ElementName=JobTimeInput}" Padding="0"/>
+                                    <TextBox x:Name="JobTimeInput" Text="{Binding JobTime, UpdateSourceTrigger=PropertyChanged}"
+                                             Width="110" HorizontalAlignment="Left" Padding="8" Margin="0,5,0,0"/>
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,12" Visibility="{Binding ShowJobInterval, Converter={StaticResource JobBoolVisibility}}">
+                                    <Label Content="_Interval (hours)" Target="{Binding ElementName=JobIntervalInput}" Padding="0"/>
+                                    <TextBox x:Name="JobIntervalInput" Text="{Binding JobInterval, UpdateSourceTrigger=PropertyChanged}"
+                                             Width="110" HorizontalAlignment="Left" Padding="8" Margin="0,5,0,0" ToolTip="1–168 hours."/>
+                                </StackPanel>
                                 <CheckBox Content="Run this folder's selected security scanners" ToolTip="Choose scanners for this folder on Monitored Folders. Global scanner settings still control availability." IsChecked="{Binding JobSecurityScans}" Margin="0,0,0,12"/>
                                 <TextBlock Text="If download fails: skip scanning and record the failure. Use the existing trusted baseline; downloads never replace it." Foreground="#64748B" TextWrapping="Wrap"/>
                             </StackPanel>

@@ -201,6 +201,32 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
         catch (Exception ex) { StatusMessage = ex.Message; AppMessageBox.Show(ex.Message, "Manual review", MessageBoxButton.OK, MessageBoxImage.Warning); }
         finally { IsBusy = false; }
     }
+    private bool CanMarkFalsePositives(System.Collections.IList? selection) =>
+        !IsBusy && selection is { Count: > 1 };
+
+    [RelayCommand(CanExecute = nameof(CanMarkFalsePositives))]
+    private async Task MarkFalsePositivesAsync(System.Collections.IList? selection)
+    {
+        if (!CanMarkFalsePositives(selection)) return;
+        var ids = selection!.OfType<VulnerabilityFindingRowViewModel>().Select(row => row.Id).ToArray();
+        var dialog = new FindingReviewDialog(ids.Length) { Owner = DialogOwnerHelper.GetDefaultOwner() };
+        if (dialog.ShowDialog() != true) return;
+
+        try
+        {
+            IsBusy = true;
+            await _findingReviews.MarkFalsePositivesAsync(ids, dialog.Reason);
+            await LoadFindingsAsync();
+            StatusMessage = $"Marked {ids.Length} selected findings as false positives.";
+        }
+        catch (Exception ex)
+        {
+            StatusMessage = ex.Message;
+            AppMessageBox.Show(ex.Message, "Mark false positives", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally { IsBusy = false; }
+    }
+
     private readonly IFindingVerificationService _verification;
     [RelayCommand(CanExecute = nameof(HasSelectedFinding))]
     private async Task VerifyManualFixAsync()
@@ -682,7 +708,7 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
     private async Task RefreshAsync() => await LoadAsync(forceScannerRefresh: true);
 
     [RelayCommand(CanExecute = nameof(CanExportFindings))]
-    private void ExportFindingsPdf()
+    private async Task ExportFindingsPdfAsync()
     {
         if (_filteredFindings.Count == 0)
         {
@@ -705,12 +731,17 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
 
         try
         {
-            var rows = _filteredFindings.Select(ToReportFindingRow).ToList();
+            IsBusy = true;
+            var findings = _filteredFindings.ToArray();
+            var filterSummary = BuildExportFilterSummary();
+            var summary = BuildPdfSummary();
+            var actions = await _remediationHistoryService.GetFindingActionSummariesAsync(findings.Select(row => row.Id).ToArray());
+            var rows = findings.Select(row => ToReportFindingRow(row, actions.GetValueOrDefault(row.Id))).ToList();
             var pdf = VulnerabilitiesFindingsExportBuilder.BuildPdf(
-                BuildExportFilterSummary(),
+                filterSummary,
                 rows,
                 DateTime.UtcNow,
-                BuildPdfSummary());
+                summary);
             File.WriteAllBytes(dialog.FileName, pdf);
             StatusMessage = $"PDF saved: {Path.GetFileName(dialog.FileName)}";
             _reportLauncherService.OpenReport(dialog.FileName);
@@ -720,10 +751,11 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
             StatusMessage = ex.Message;
             AppMessageBox.Show(ex.Message, "Export PDF", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
         }
+        finally { IsBusy = false; }
     }
 
     [RelayCommand(CanExecute = nameof(CanExportFindings))]
-    private void ExportFindingsCsv()
+    private async Task ExportFindingsCsvAsync()
     {
         if (_filteredFindings.Count == 0)
         {
@@ -746,7 +778,10 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
 
         try
         {
-            var rows = _filteredFindings.Select(ToCsvRow).ToList();
+            IsBusy = true;
+            var findings = _filteredFindings.ToArray();
+            var actions = await _remediationHistoryService.GetFindingActionSummariesAsync(findings.Select(row => row.Id).ToArray());
+            var rows = findings.Select(row => ToCsvRow(row, actions.GetValueOrDefault(row.Id))).ToList();
             var csv = VulnerabilitiesFindingsExportBuilder.BuildCsv(rows);
             File.WriteAllText(dialog.FileName, csv, new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
             StatusMessage = $"CSV saved: {Path.GetFileName(dialog.FileName)} (open in Excel)";
@@ -757,6 +792,7 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
             StatusMessage = ex.Message;
             AppMessageBox.Show(ex.Message, "Export CSV", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
         }
+        finally { IsBusy = false; }
     }
 
     private bool CanExportFindings() => _filteredFindings.Count > 0 && !IsBusy;
@@ -767,7 +803,7 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
         ExportFindingsCsvCommand.NotifyCanExecuteChanged();
     }
 
-    private static ScanReportFindingRow ToReportFindingRow(VulnerabilityFindingRowViewModel row) =>
+    private static ScanReportFindingRow ToReportFindingRow(VulnerabilityFindingRowViewModel row, string? actions) =>
         new()
         {
             Scanner = row.Scanner,
@@ -779,10 +815,14 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
             LineNumber = row.LineNumber,
             Cve = row.Cve,
             PackageName = row.PackageName,
-            Recommendation = row.HowToFixDisplay
+            Recommendation = row.HowToFixDisplay,
+            ReviewStatus = row.ReviewStatus,
+            ReviewReason = row.Review.Decision?.Reason,
+            ActionsTaken = actions,
+            VerificationDetails = row.VerificationStatus
         };
 
-    private static VulnerabilityFindingCsvRow ToCsvRow(VulnerabilityFindingRowViewModel row) =>
+    private static VulnerabilityFindingCsvRow ToCsvRow(VulnerabilityFindingRowViewModel row, string? actions) =>
         new()
         {
             Severity = row.SeverityDisplay,
@@ -798,7 +838,11 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
             InstalledVersion = row.InstalledVersion,
             FixedVersion = row.FixedVersion,
             HowToFix = row.HowToFixDisplay,
-            Description = row.Description
+            Description = row.Description,
+            ReviewStatus = row.ReviewStatus,
+            ReviewReason = row.Review.Decision?.Reason,
+            ActionsTaken = actions,
+            LatestVerification = row.VerificationStatus
         };
 
     [RelayCommand(CanExecute = nameof(HasSelectedFinding))]
@@ -1066,6 +1110,7 @@ public sealed partial class VulnerabilitiesViewModel : ViewModelBase
 
     partial void OnIsBusyChanged(bool value)
     {
+        MarkFalsePositivesCommand.NotifyCanExecuteChanged();
         ReviewFixedFolderCommand.NotifyCanExecuteChanged();
         NotifyResultNextSteps();
         OnPropertyChanged(nameof(CanChangeScanSelection));

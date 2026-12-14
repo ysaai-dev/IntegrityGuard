@@ -93,6 +93,13 @@ public static class VulnerabilitiesFindingsExportBuilder
                                 .Text(BuildCvePackage(finding));
                             table.Cell().BorderBottom(1).BorderColor(Colors.Grey.Lighten2).Padding(3)
                                 .Text(finding.Recommendation ?? finding.Description);
+                            table.Cell().ColumnSpan(6).Background(Colors.Grey.Lighten4).Padding(5).Column(review =>
+                            {
+                                review.Item().Text($"Review status: {finding.ReviewStatus ?? "Open"}").SemiBold();
+                                review.Item().Text($"Reason: {finding.ReviewReason ?? "No review reason recorded."}");
+                                review.Item().Text($"Actions taken: {finding.ActionsTaken ?? "No fix attempts or rechecks recorded for this finding."}");
+                                review.Item().Text($"Latest verification: {finding.VerificationDetails}");
+                            });
                         }
                     });
                 });
@@ -125,7 +132,11 @@ public static class VulnerabilitiesFindingsExportBuilder
             "Installed version",
             "Fixed version",
             "How to fix",
-            "Description"));
+            "Description",
+            "Review status",
+            "Review reason",
+            "Actions taken",
+            "Latest verification"));
 
         foreach (var row in rows)
         {
@@ -143,7 +154,11 @@ public static class VulnerabilitiesFindingsExportBuilder
                 Csv(row.InstalledVersion),
                 Csv(row.FixedVersion),
                 Csv(row.HowToFix),
-                Csv(row.Description)));
+                Csv(row.Description),
+                Csv(row.ReviewStatus),
+                Csv(row.ReviewReason),
+                Csv(row.ActionsTaken),
+                Csv(row.LatestVerification)));
         }
 
         return sb.ToString();
@@ -155,6 +170,12 @@ public static class VulnerabilitiesFindingsExportBuilder
         {
             return string.Empty;
         }
+
+        // Keep exported text, including user-entered reasons, inert when opened in Excel.
+        var trimmed = value.AsSpan().TrimStart();
+        if (value[0] is '\t' or '\r' or '\n' ||
+            (!trimmed.IsEmpty && trimmed[0] is '=' or '+' or '-' or '@'))
+            value = "'" + value;
 
         var needsQuotes = value.Contains('"') || value.Contains(',') || value.Contains('\n') || value.Contains('\r');
         var escaped = value.Replace("\"", "\"\"", StringComparison.Ordinal);
@@ -275,4 +296,8 @@ public sealed class VulnerabilityFindingCsvRow
     public string? FixedVersion { get; init; }
     public required string HowToFix { get; init; }
     public required string Description { get; init; }
+    public string ReviewStatus { get; init; } = "Open";
+    public string? ReviewReason { get; init; }
+    public string? ActionsTaken { get; init; }
+    public string? LatestVerification { get; init; }
 }

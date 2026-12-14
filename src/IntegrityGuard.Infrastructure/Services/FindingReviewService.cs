@@ -14,32 +14,69 @@ namespace IntegrityGuard.Infrastructure.Services;
 public sealed class FindingReviewService(IntegrityGuardDbContext db, IVulnerabilityFindingService findingService,
     IFileHashService hashes, IPathSafetyService paths, IAuditService audit) : IFindingReviewService
 {
-    public async Task SetDecisionAsync(Guid findingId, FindingReviewStatus status, string reason, DateOnly? reviewDate = null, CancellationToken cancellationToken = default)
+    public Task SetDecisionAsync(Guid findingId, FindingReviewStatus status, string reason, DateOnly? reviewDate = null, CancellationToken cancellationToken = default) =>
+        SaveDecisionsAsync([findingId], status, reason, reviewDate, cancellationToken);
+
+    public Task MarkFalsePositivesAsync(IReadOnlyList<Guid> findingIds, string reason, CancellationToken cancellationToken = default) =>
+        SaveDecisionsAsync(findingIds, FindingReviewStatus.FalsePositive, reason, null, cancellationToken);
+
+    private async Task SaveDecisionsAsync(IReadOnlyList<Guid> findingIds, FindingReviewStatus status, string reason, DateOnly? reviewDate, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(status)) throw new ArgumentException("Select a valid review status.");
         reason = reason.Trim();
         if (reason.Length == 0 || reason.Length > 2000) throw new ArgumentException("Enter a reason between 1 and 2,000 characters.");
         if (status != FindingReviewStatus.AcceptedRisk) reviewDate = null;
         if (reviewDate is { } date && date <= DateOnly.FromDateTime(DateTime.Today)) throw new ArgumentException("Choose a future review date.");
-        var scanId = await db.VulnerabilityFindings.AsNoTracking().Where(f => f.Id == findingId).Select(f => (Guid?)f.ScanId).SingleOrDefaultAsync(cancellationToken)
-            ?? throw new InvalidOperationException("Finding no longer exists. Refresh the list.");
-        var finding = (await findingService.GetFindingsAsync(scanId, cancellationToken: cancellationToken)).SingleOrDefault(f => f.Id == findingId)
-            ?? throw new InvalidOperationException("Finding no longer exists. Refresh the list.");
-        var decision = new FindingReviewDecision
+        var ids = findingIds.ToHashSet();
+        if (ids.Count == 0) throw new ArgumentException("Select at least one finding.", nameof(findingIds));
+        var scanIds = await db.VulnerabilityFindings.AsNoTracking().Where(f => ids.Contains(f.Id))
+            .Select(f => f.ScanId).Distinct().ToListAsync(cancellationToken);
+        var findings = new List<VulnerabilityFindingListItem>();
+        foreach (var scanId in scanIds)
         {
-            Status = status, Reason = reason, ReviewDate = reviewDate, ReviewedBy = Environment.UserDomainName + "\\" + Environment.UserName,
-            ReviewedUtc = DateTime.UtcNow, Evidence = await EvidenceAsync(finding, new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase), cancellationToken)
-        };
-        var key = FindingReviewIdentity.Key(finding);
+            var scanFindings = await findingService.GetFindingsAsync(scanId, cancellationToken: cancellationToken);
+            findings.AddRange(scanFindings.Where(f => ids.Contains(f.Id)));
+        }
+        if (findings.Count != ids.Count)
+            throw new InvalidOperationException("A selected finding no longer exists. Refresh the list.");
+
+        var evidence = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var decisions = new Dictionary<string, (VulnerabilityFindingListItem Finding, FindingReviewDecision Decision)>();
+        var reviewedUtc = DateTime.UtcNow;
+        foreach (var finding in findings)
+        {
+            var key = FindingReviewIdentity.Key(finding);
+            var fingerprint = await EvidenceAsync(finding, evidence, cancellationToken);
+            if (decisions.TryGetValue(key, out var existing) && existing.Decision.Evidence != fingerprint)
+                throw new InvalidOperationException("Selected records contain different evidence for the same finding. Review the current record by itself.");
+            decisions[key] = (finding, new FindingReviewDecision
+            {
+                Status = status, Reason = reason, ReviewDate = reviewDate,
+                ReviewedBy = Environment.UserDomainName + "\\" + Environment.UserName,
+                ReviewedUtc = reviewedUtc, Evidence = fingerprint
+            });
+        }
+
+        var keys = decisions.Keys.ToArray();
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
-        var setting = await db.ApplicationSettings.FirstOrDefaultAsync(s => s.Key == key, cancellationToken);
-        var previous = setting?.Value;
-        if (setting is null) db.ApplicationSettings.Add(new ApplicationSetting { Key = key, Value = JsonSerializer.Serialize(decision), UpdatedUtc = decision.ReviewedUtc });
-        else { setting.Value = JsonSerializer.Serialize(decision); setting.UpdatedUtc = decision.ReviewedUtc; }
+        var saved = await db.ApplicationSettings.Where(s => keys.Contains(s.Key)).ToDictionaryAsync(s => s.Key, cancellationToken);
+        foreach (var (key, (finding, decision)) in decisions)
+        {
+            saved.TryGetValue(key, out var setting);
+            var previous = setting?.Value;
+            var value = JsonSerializer.Serialize(decision);
+            if (setting is null)
+                db.ApplicationSettings.Add(new ApplicationSetting { Key = key, Value = value, UpdatedUtc = reviewedUtc });
+            else
+            {
+                setting.Value = value;
+                setting.UpdatedUtc = reviewedUtc;
+            }
+            await audit.RecordAsync(AuditEventType.SettingsChanged, "FindingReview", finding.Id,
+                $"Finding review: {finding.TargetName}, {finding.Scanner}, {finding.RelativePath}: {status}. Scanner findings and baseline unchanged.",
+                JsonSerializer.Serialize(new { finding.ScanId, finding.RuleId, finding.RelativePath, previous, decision }), cancellationToken);
+        }
         await db.SaveChangesAsync(cancellationToken);
-        await audit.RecordAsync(AuditEventType.SettingsChanged, "FindingReview", findingId,
-            $"Finding review: {finding.TargetName}, {finding.Scanner}, {finding.RelativePath}: {status}. Scanner findings and baseline unchanged.",
-            JsonSerializer.Serialize(new { finding.ScanId, finding.RuleId, finding.RelativePath, previous, decision }), cancellationToken);
         await transaction.CommitAsync(cancellationToken);
     }
 

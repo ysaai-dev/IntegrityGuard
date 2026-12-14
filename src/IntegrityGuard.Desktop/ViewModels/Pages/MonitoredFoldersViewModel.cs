@@ -214,6 +214,32 @@ public sealed partial class MonitoredFoldersViewModel : ViewModelBase
     }
 
     [RelayCommand(CanExecute = nameof(CanActOnSelectedTarget))]
+    private async Task RenameFolderAsync()
+    {
+        if (SelectedTarget is not { } selected) return;
+
+        IsBusy = true;
+        try
+        {
+            var dialog = new RenameMonitoredFolderDialog(selected.Name)
+                { Owner = DialogOwnerHelper.GetDefaultOwner() };
+            if (dialog.ShowDialog() != true || dialog.DisplayName == selected.Name) return;
+
+            await _targetService.RenameAsync(selected.Id, dialog.DisplayName);
+            await LoadAsync();
+            StatusMessage = $"Folder display name changed to '{dialog.DisplayName}'.";
+        }
+        catch (Exception ex)
+        {
+            AppMessageBox.Show(ex.Message, "Rename monitored folder", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Warning);
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanActOnSelectedTarget))]
     private async Task ManageExclusionsAsync()
     {
         if (SelectedTarget is not { } selected) return;
@@ -721,6 +747,7 @@ public sealed partial class MonitoredFoldersViewModel : ViewModelBase
         RemoveFolderCommand.NotifyCanExecuteChanged();
         OpenSelectedFolderCommand.NotifyCanExecuteChanged();
         LinkSourceProfilesCommand.NotifyCanExecuteChanged();
+        RenameFolderCommand.NotifyCanExecuteChanged();
         ManageExclusionsCommand.NotifyCanExecuteChanged();
         SyncFromFtpCommand.NotifyCanExecuteChanged();
         EnableSelectedFolderCommand.NotifyCanExecuteChanged();
@@ -738,6 +765,7 @@ public sealed partial class MonitoredFoldersViewModel : ViewModelBase
         RemoveFolderCommand.NotifyCanExecuteChanged();
         OpenSelectedFolderCommand.NotifyCanExecuteChanged();
         LinkSourceProfilesCommand.NotifyCanExecuteChanged();
+        RenameFolderCommand.NotifyCanExecuteChanged();
         ManageExclusionsCommand.NotifyCanExecuteChanged();
         SyncFromFtpCommand.NotifyCanExecuteChanged();
         EnableSelectedFolderCommand.NotifyCanExecuteChanged();
@@ -889,6 +917,7 @@ public sealed partial class MonitoredFoldersViewModel : ViewModelBase
         RemoveFolderCommand.NotifyCanExecuteChanged();
         OpenSelectedFolderCommand.NotifyCanExecuteChanged();
         LinkSourceProfilesCommand.NotifyCanExecuteChanged();
+        RenameFolderCommand.NotifyCanExecuteChanged();
         ManageExclusionsCommand.NotifyCanExecuteChanged();
         SyncFromFtpCommand.NotifyCanExecuteChanged();
         if (reviewBaseline)

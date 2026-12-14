@@ -747,6 +747,12 @@
                                          ToolTip="Reveal the selected finding's file in Explorer"
                                          Command="{Binding RevealSelectedInExplorerCommand}"/>
                     <controls:IconTextButton Label="Manual review" IconSvgSource="pack://application:,,,/Assets/edit.svg" IsSecondary="True" IsCompact="True" Margin="6,0,0,0" Command="{Binding ReviewFindingCommand}" ToolTip="Record an Open, Accepted risk or False positive decision with a reason. This does not edit code, verify a fix or change the baseline."/>
+                    <controls:IconTextButton Label="Mark false positives" IconSvgSource="pack://application:,,,/Assets/edit.svg"
+                                             IsSecondary="True" IsCompact="True" Margin="6,0,0,0"
+                                             Command="{Binding MarkFalsePositivesCommand}"
+                                             CommandParameter="{Binding SelectedItems, ElementName=FindingsGrid}"
+                                             ToolTipService.ShowOnDisabled="True"
+                                             ToolTip="Use Ctrl or Shift to select multiple findings on this page, then record one reason for all selected findings."/>
                     <controls:IconTextButton Label="Verify fix" IconSvgSource="pack://application:,,,/Assets/run_scanners.svg" IsSecondary="True" IsCompact="True" Margin="6,0,0,0" Command="{Binding VerifyManualFixCommand}" ToolTip="After editing files manually, rerun only this finding's scanner. A failed or skipped scan cannot confirm a fix."/>
                     <controls:IconTextButton 
                                      IconSvgSource="pack://application:,,,/Assets/fix_history.svg"
@@ -920,7 +926,8 @@
                       x:Name="FindingsGrid"
                       ItemsSource="{Binding Findings}"
                       SelectedItem="{Binding SelectedFinding}"
-                      SelectionMode="Single"
+                      SelectionMode="Extended"
+                      SelectionChanged="FindingsGrid_SelectionChanged"
                       SelectionUnit="FullRow"
                       MouseDoubleClick="FindingsGrid_MouseDoubleClick"
                       Sorting="FindingsGrid_Sorting"

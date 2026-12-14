@@ -262,6 +262,8 @@ public partial class FtpDownloadDialog : Window
 
         var downloadExclusions = ParseLines(DownloadExclusionsTextBox.Text);
         var monitorExclusions = ParseLines(MonitorExclusionsTextBox.Text);
+        var profileId = SelectedFtpProfileId;
+        var remoteRoot = _selectedRemoteRoot;
 
         SetBusy(true);
         using var modalScope = new OwnerModalScope(this);
@@ -275,7 +277,7 @@ public partial class FtpDownloadDialog : Window
                 new FtpDownloadRequest
                 {
                     Connection = _connection,
-                    RemoteRootPath = _selectedRemoteRoot,
+                    RemoteRootPath = remoteRoot,
                     LocalRootPath = localRoot,
                     DownloadExclusions = downloadExclusions
                 },
@@ -294,7 +296,9 @@ public partial class FtpDownloadDialog : Window
                     RootPath = downloadResult.LocalRootPath,
                     StoreBaselineCopies = true,
                     UseDefaultExclusions = true,
-                    AdditionalExclusions = monitorExclusions
+                    AdditionalExclusions = monitorExclusions,
+                    FtpProfileId = profileId,
+                    FtpRemoteRootPath = profileId.HasValue ? remoteRoot : null
                 };
             }
 

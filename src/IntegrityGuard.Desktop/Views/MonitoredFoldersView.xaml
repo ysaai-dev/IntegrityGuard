@@ -227,12 +227,46 @@
                             </Grid>
                         </Button>
                         <Button Style="{StaticResource ModernDropdownActionButton}"
+                                Command="{Binding RenameFolderCommand}" Click="DropdownItem_Click">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <svgc:SvgViewbox Grid.Column="0"
+                                                 Width="20"
+                                                 Height="20"
+                                                 Stretch="Uniform"
+                                                 VerticalAlignment="Top"
+                                                 Margin="0,2,12,0"
+                                                 Source="pack://application:,,,/Assets/edit.svg"/>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Rename…" FontWeight="SemiBold" Foreground="#0F172A" FontSize="12"/>
+                                    <TextBlock Text="Change the display name for this folder." FontSize="11" Foreground="#64748B"
+                                               Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
+                        </Button>
+                        <Button Style="{StaticResource ModernDropdownActionButton}"
                                 Command="{Binding ManageExclusionsCommand}" Click="DropdownItem_Click">
-                            <StackPanel>
-                                <TextBlock Text="Manage exclusions…" FontWeight="SemiBold" Foreground="#0F172A" FontSize="12"/>
-                                <TextBlock Text="View or edit the patterns this folder skips." FontSize="11" Foreground="#64748B"
-                                           Margin="0,2,0,0" TextWrapping="Wrap"/>
-                            </StackPanel>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <svgc:SvgViewbox Grid.Column="0"
+                                                 Width="20"
+                                                 Height="20"
+                                                 Stretch="Uniform"
+                                                 VerticalAlignment="Top"
+                                                 Margin="0,2,12,0"
+                                                 Source="pack://application:,,,/Assets/edit.svg"/>
+                                <StackPanel Grid.Column="1">
+                                    <TextBlock Text="Manage exclusions…" FontWeight="SemiBold" Foreground="#0F172A" FontSize="12"/>
+                                    <TextBlock Text="View or edit the patterns this folder skips." FontSize="11" Foreground="#64748B"
+                                               Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Grid>
                         </Button>
                         <Button Style="{StaticResource ModernDropdownActionButton}"
                                 Command="{Binding LinkSourceProfilesCommand}"

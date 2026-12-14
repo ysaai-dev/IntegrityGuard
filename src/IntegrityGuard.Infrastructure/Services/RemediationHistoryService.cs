@@ -40,6 +40,20 @@ public sealed class RemediationHistoryService(IntegrityGuardDbContext dbContext)
         dbContext.FindingRemediationHistory.Where(entry => entry.Id == entryId && entry.Success)
             .ExecuteUpdateAsync(update => update.SetProperty(entry => entry.RecheckOutcome, _ => outcome), cancellationToken);
 
+    public async Task<IReadOnlyDictionary<Guid, string>> GetFindingActionSummariesAsync(
+        IReadOnlyList<Guid> findingIds, CancellationToken cancellationToken = default)
+    {
+        var actions = await dbContext.FindingRemediationHistory.AsNoTracking()
+            .Where(entry => entry.FindingId.HasValue && findingIds.Contains(entry.FindingId.Value))
+            .OrderByDescending(entry => entry.AppliedUtc).ThenBy(entry => entry.Id)
+            .Select(entry => new { entry.FindingId, entry.AppliedUtc, entry.RemediationKind, entry.Success, entry.Message, entry.RecheckOutcome })
+            .ToListAsync(cancellationToken);
+        return actions.GroupBy(entry => entry.FindingId!.Value).ToDictionary(group => group.Key, group =>
+            string.Join("\n", group.Select(entry =>
+                $"{entry.AppliedUtc.ToLocalTime():g} — {entry.RemediationKind} ({(entry.Success ? "succeeded" : "failed")}): {entry.Message}" +
+                (entry.RecheckOutcome is { } outcome ? $" Recheck: {RemediationHistoryListItem.DescribeRecheck(outcome)}." : ""))));
+    }
+
     public async Task<IReadOnlyList<RemediationHistoryListItem>> GetRecentAsync(
         int limit = 100,
         CancellationToken cancellationToken = default)

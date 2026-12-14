@@ -151,9 +151,9 @@ rules:
       exclude: ["package.json", "package-lock.json", "composer.json", "composer.lock", "*.lock", "*-expected-findings.json"]
     metadata: { cwe: ["CWE-798: Use of Hard-coded Credentials"], vulnerability_class: ["Hard-coded Secrets"], category: security }
     pattern-either:
-      - pattern-regex: (?i)"[^"\n]*(password|passwd|pwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|private[_-]?key|client[_-]?secret)[^"\n]*"\s*:\s*"(?!\$\{|\{\{|<|%|\*+"|changeme|change-me|your[_-]|example|placeholder|xxx)[^"\s]{4,}"
-      - pattern-regex: (?im)^[ \t]*(export[ \t]+)?[A-Z0-9_]*(PASSWORD|PASSWD|SECRET|TOKEN|API_?KEY|ACCESS_?KEY|PRIVATE_?KEY)[A-Z0-9_]*[ \t]*=[ \t]*["']?(?!\$\{|\$\(|<|changeme|your_|example|placeholder|xxx)[^\s"'#]{4,}
-      - pattern-regex: (?im)^[ \t]*[\w.-]*(password|passwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|private[_-]?key|client[_-]?secret)[\w.-]*[ \t]*[:=][ \t]*["']?(?!\$\{|\{\{|<|%|ENC\(|changeme|your[_-]|example|placeholder|xxx)[^\s"'#]{4,}
+      - pattern-regex: (?i)"(?!private[_-]?key[_-]?path")[^"\n]*(password|passwd|pwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|private[_-]?key|client[_-]?secret)[^"\n]*"\s*:\s*"(?!\$\{|\{\{|<|%|\*+"|changeme|change-me|your[_-]|example|placeholder|xxx)[^"\s]{4,}"
+      - pattern-regex: (?im)^[ \t]*(export[ \t]+)?(?!private_?key_?path[ \t]*=)[A-Z0-9_]*(PASSWORD|PASSWD|SECRET|TOKEN|API_?KEY|ACCESS_?KEY|PRIVATE_?KEY)[A-Z0-9_]*[ \t]*=[ \t]*["']?(?!\$\{|\$\(|<|changeme|your_|example|placeholder|xxx)[^\s"'#]{4,}
+      - pattern-regex: (?im)^[ \t]*(?!private[_-]?key[_-]?path[ \t]*[:=])[\w.-]*(password|passwd|secret|api[_-]?key|access[_-]?key|auth[_-]?token|private[_-]?key|client[_-]?secret)[\w.-]*[ \t]*[:=][ \t]*["']?(?!\$\{|\{\{|<|%|ENC\(|changeme|your[_-]|example|placeholder|xxx)[^\s"'#]{4,}
 
   - id: integrityguard.c.command-injection
     message: A command passed to system or popen includes non-literal data. Pass a fixed program and separate arguments, and do not build a shell command from input.

@@ -8,9 +8,18 @@ public partial class FindingReviewDialog : Window
     public FindingReviewStatus ReviewStatus => (FindingReviewStatus)Math.Max(0, StatusCombo.SelectedIndex);
     public string Reason => ReasonText.Text.Trim();
     public DateOnly? ReviewDate => ReviewStatus == FindingReviewStatus.AcceptedRisk && ReviewDatePicker.SelectedDate is { } date ? DateOnly.FromDateTime(date) : null;
-    public FindingReviewDialog(VulnerabilityFindingRowViewModel finding)
+    private FindingReviewDialog() => InitializeComponent();
+
+    public FindingReviewDialog(int selectedCount) : this()
     {
-        InitializeComponent();
+        IssueText.Text = $"Mark {selectedCount} selected findings as false positives using the same reason.";
+        StatusCombo.SelectedIndex = (int)FindingReviewStatus.FalsePositive;
+        StatusCombo.IsEnabled = false;
+        PreviousReviewText.Text = "Saving replaces any previous review decisions for the selected findings.";
+    }
+
+    public FindingReviewDialog(VulnerabilityFindingRowViewModel finding) : this()
+    {
         IssueText.Text = $"{finding.TargetName} | {finding.Scanner}\n{finding.RuleId}\n{finding.RelativePath}";
         var previous = finding.Review.Decision;
         StatusCombo.SelectedIndex = (int)(previous?.Status ?? FindingReviewStatus.Open);

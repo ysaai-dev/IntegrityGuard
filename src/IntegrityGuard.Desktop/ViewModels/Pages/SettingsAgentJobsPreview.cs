@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
@@ -67,18 +68,27 @@ public sealed partial class SettingsAgentViewModel
     }
     partial void OnJobSourceChanged(string value) { OnPropertyChanged(nameof(JobSourceHint)); OnPropertyChanged(nameof(JobUsesFtp)); }
 
-    public bool JobTimeEnabled => JobEnabled && JobSchedule is "Daily" or "Weekdays";
-    public bool JobIntervalEnabled => JobEnabled && JobSchedule == "Every N hours";
-    public string JobScheduleSummary => !JobEnabled ? "Manual only - use Run job now after saving." : JobSchedule switch
+    public bool ShowJobTime => JobEnabled && JobSchedule is "Daily" or "Weekdays";
+    public bool ShowJobInterval => JobEnabled && JobSchedule == "Every N hours";
+    public string JobScheduleSummary
     {
-        "Every N hours" => $"Runs every {JobInterval} hours after saving or the previous run finishes.",
-        "Weekdays" => $"Runs Monday to Friday at {JobTime} (computer local time).",
-        _ => $"Runs daily at {JobTime} (computer local time)."
-    };
+        get
+        {
+            if (!JobEnabled) return "Manual only - use Run job now after saving.";
+            if (JobSchedule == "Every N hours")
+                return $"Runs every {JobInterval} hours after saving or the previous run finishes.";
+            if (!AgentSchedulePlanner.TryParseDailyRunTime(JobTime, out var runTime, out _))
+                return "Enter a local time in 24-hour format, such as 22:00.";
+
+            var time = runTime.ToString("t", CultureInfo.CurrentCulture);
+            var days = JobSchedule == "Weekdays" ? "Monday to Friday" : "daily";
+            return $"Runs {days} at {time} (computer local time).";
+        }
+    }
     private void RefreshJobScheduleDescription()
     {
-        OnPropertyChanged(nameof(JobTimeEnabled));
-        OnPropertyChanged(nameof(JobIntervalEnabled));
+        OnPropertyChanged(nameof(ShowJobTime));
+        OnPropertyChanged(nameof(ShowJobInterval));
         OnPropertyChanged(nameof(JobScheduleSummary));
     }
     partial void OnJobEnabledChanged(bool value) => RefreshJobScheduleDescription();

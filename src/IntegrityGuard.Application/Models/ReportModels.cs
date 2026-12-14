@@ -14,6 +14,9 @@ public sealed class ScanReportFindingRow
     public string? Recommendation { get; init; }
     public string ReviewDetails { get; init; } = "No review decision recorded.";
     public string VerificationDetails { get; init; } = "No verification recorded.";
+    public string? ReviewStatus { get; init; }
+    public string? ReviewReason { get; init; }
+    public string? ActionsTaken { get; init; }
 }
 
 /// <summary>Metrics block for Vulnerabilities page PDF export (matches on-screen summary card).</summary>
