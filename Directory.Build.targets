@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <AnalysisModeSecurity Condition="'$(AnalysisModeSecurity)' == ''">Recommended</AnalysisModeSecurity>
+  </PropertyGroup>
+</Project>
